@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maison Mucha — Art Nouveau</title>
+<meta name="claude:search" content="A one-page Art Nouveau website about Alphonse Mucha's artworks, styled like an ornate framed poster. The Zodiac is animated with a rotating zodiac wheel, blinking eyes, swaying hair and a sparkling crown, and The Seasons panels each have their own snow, leaves, petals or sun rays. Clicking a season spins open an infographic card with vines growing across the screen. Also called a Mucha gallery, Art Nouveau infographic or interactive art history poster.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--paper:#f3e9d3;--paper2:#e8d9b9;--ink:#33291f;--olive:#3f4b2f;--leaf:#5f6d3d;--sage:#8d9a88;--band:#6b4630;--gold:#b88b43;--rust:#a24a28;--green:#2f3d2c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:#8b9785;color:var(--ink);font:17px/1.6 "EB Garamond",Georgia,serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(120,134,116,.86),rgba(120,134,116,.86)),url(img/pattern.jpg) center/520px repeat;z-index:-1;transform:translateZ(0)}
+img{max-width:100%;display:block}
+p{margin:0 0 .8em}
+a{color:inherit}
+@media (pointer:fine){*{cursor:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important}}
+.gl{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .32em;margin:0;line-height:1;color:var(--green);font-weight:400;position:relative}
+.gl .w{display:inline-flex;position:relative;padding-bottom:.14em}
+.gl .l{position:relative;display:inline-block;height:1.1em;margin:0 .012em;overflow:hidden;padding-top:.05em}
+.gl .gi{display:block}
+.gl .l>.gi,.gl .l>.ch{transform:translateY(105%);transition:transform .75s cubic-bezier(.3,.7,.2,1);transition-delay:calc(var(--i)*95ms)}
+.gl.on .l>.gi,.gl.on .l>.ch{transform:none;transition-delay:calc(var(--i)*140ms)}
+
+.gl .l svg{height:1em;width:auto;display:block;fill:currentColor}
+.gl .l svg.sp{position:absolute;left:50%;bottom:0;width:.34em;height:.24em;transform:translateX(-50%) scale(0);transform-origin:50% 100%;transition:transform .5s ease;transition-delay:calc(var(--i)*95ms + 80ms)}
+.gl.on .sp{transform:translateX(-50%) scale(1);transition-delay:calc(var(--i)*140ms - 120ms)}
+.gl .ch{display:block;height:1em;line-height:1.02;font:600 .78em/1.28 Cinzel,serif}
+.gl.sm{display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:0 .26em;margin:0 0 8px;padding:0!important;font-size:var(--sm,21px)!important;line-height:1}
+.zgrid .gl.sm{--sm:27px;margin-bottom:12px}.gcard .gl.sm{--sm:23px}.trait .gl.sm{--sm:21px}.notes .gl.sm{--sm:19px;margin-bottom:6px}.ntext .gl.sm{--sm:19px}
+.col.l .gl.sm{justify-content:flex-end}
+
+/* square, living frames for the later Seasons */
+.sq .pf,.sq.cface{border-radius:3px;padding:18px;background:linear-gradient(135deg,#e3cc93,#c9a663 50%,#b38a4c)}
+.sq .pf .in,.sq.cface .in,.sq .in{border-radius:0}
+.frm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.gl .vine{position:absolute;left:-.2em;right:-.2em;bottom:-.06em;height:.3em;overflow:visible;pointer-events:none}
+.gl .vine path{fill:none;stroke:var(--leaf);stroke-width:2;stroke-linecap:round;transition:stroke-dashoffset 1.4s linear}
+</style>
+</head>
+<body>
+
+<style>
+#intro{position:fixed;inset:0;z-index:9000;background:#efe7c8;overflow:hidden}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .bg{position:absolute;inset:0;background:url(img/pattern2-flowers.jpg) center/420px;opacity:.07}
+#iskip{position:absolute;right:18px;bottom:18px;z-index:2;min-height:44px;padding:0 18px;border:1px solid #b88b43;border-radius:999px;background:rgba(248,240,220,.85);color:#3f4b2f;font:600 13px Cinzel,serif;letter-spacing:.08em}
+#iskip:focus-visible{outline:3px solid #a24a28}
+#intro{transition:background-color .9s ease}
+#intro .bg{transition:opacity .9s ease}
+#intro.split{background-color:transparent}#intro.split .bg{opacity:0}
+#intro.out{transition:opacity .5s ease;opacity:0}
+#intro.out .bg{opacity:0}
+</style>
+<div id="intro" aria-label="Opening animation: Mucha's Primrose and Feather"><div class="bg"></div><canvas id="igl"></canvas><canvas id="ifx"></canvas><button id="iskip">Skip</button></div>
+<script src="intro-data.js"></script>
+<script>
+{
+const box=document.getElementById('intro'),cv=document.getElementById('igl'),fx=document.getElementById('ifx'),fg=fx.getContext('2d');
+const IW=736,IH=1047,SEAM=370,PL=[25,15,365,1025],PR=[376,15,712,1025];
+let gl=null,ok=false,t0=0,splitAt=7.8,done=false,dpr=1,rect=[0,0,1,1];
+const end=()=>{if(done)return;done=true;window.__introOn=false;box.classList.add('out');document.documentElement.style.overflow='';setTimeout(()=>box.remove(),600)};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IDATA){box.remove()}else{
+document.documentElement.style.overflow='hidden';scrollTo(0,0);window.__introOn=true;
+document.getElementById('iskip').onclick=()=>{const t=(performance.now()-t0)/1000;if(t<splitAt)splitAt=Math.max(t,.01)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!done)document.getElementById('iskip').click()});
+function size(){dpr=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;for(const c of [cv,fx]){c.width=w*dpr;c.height=h*dpr}
+  const s=Math.min(w*.9/IW,h*.92/IH);rect=[(w-IW*s)/2,(h-IH*s)/2,IW*s,IH*s];if(gl)gl.viewport(0,0,cv.width,cv.height)}
+size();addEventListener('resize',size);
+gl=cv.getContext('webgl',{premultipliedAlpha:false,alpha:true});
+const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const fs=`precision highp float;uniform vec2 res;uniform vec4 rc;uniform float t,rip,spl,dpr;uniform sampler2D B,M,RL,RR;uniform vec4 cL,cR;
+void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;float seam=rc.x+rc.z*${SEAM/IW};
+  vec2 c=rc.xy+rc.zw*.5;float D=length(p-c)/max(rc.z,rc.w);float R=rip*.98;
+  float ringv=exp(-pow((D-R)*14.,2.))*(1.-rip*.7)+.5*exp(-pow((D-R+.12)*16.,2.))*(1.-rip);
+  vec4 bg=vec4(.72,.58,.33,ringv*.35*step(.001,rip)*(1.-step(.999,rip)));
+  if(spl>0.){if(p.x<seam){p.x+=spl;if(p.x>=seam){gl_FragColor=vec4(0.);return;}}else{p.x-=spl;if(p.x<seam){gl_FragColor=vec4(0.);return;}}}
+  vec2 dir=normalize(p-c+1e-4);float wv=sin(D*70.-t*6.)*.010*(1.-rip)*smoothstep(R,R-.35,D);
+  vec2 q=(p-rc.xy)/rc.z*${IW}.+dir*wv*${IW}.;
+  float a=smoothstep(R,R-.22,D);
+  if(q.x<0.||q.y<0.||q.x>${IW}.||q.y>${IH}.){gl_FragColor=bg;return;}
+  vec2 uv=q/vec2(${IW}.,${IH}.);vec4 m=texture2D(M,uv);
+  vec2 off=vec2(sin(t*1.1+q.y*.035)*2.6+sin(t*.6+q.y*.012)*1.4,sin(t*.9+q.x*.03)*1.1)*m.b;
+  vec3 col=texture2D(B,(q+off)/vec2(${IW}.,${IH}.)).rgb;
+  if(m.r>.003){vec2 d=q-cL.xy;float s=sin(t*cL.w),co=cos(t*cL.w);d=vec2(co*d.x-s*d.y,s*d.x+co*d.y);vec4 r=texture2D(RL,d/(2.*cL.z)+.5);col=mix(col,r.rgb,m.r*r.a);}
+  if(m.g>.003){vec2 d=q-cR.xy;float s=sin(t*cR.w),co=cos(t*cR.w);d=vec2(co*d.x-s*d.y,s*d.x+co*d.y);vec4 r=texture2D(RR,d/(2.*cR.z)+.5);col=mix(col,r.rgb,m.g*r.a);}
+  col+=vec3(.06,.05,.02)*ringv*(1.-a);
+  gl_FragColor=mix(bg,vec4(col,1.),a);}`;
+function prog(){const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);gl.useProgram(p);return p}
+let P,U={};
+try{if(!gl)throw 0;P=prog();const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  ['res','rc','t','rip','spl','dpr','cL','cR'].forEach(n=>U[n]=gl.getUniformLocation(P,n));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  const D=IDATA,R=D.rings;let left=4;
+  const tex=(src,unit,name,fmt)=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,fmt,fmt,gl.UNSIGNED_BYTE,im);gl.uniform1i(gl.getUniformLocation(P,name),unit);if(--left===0)start()};im.onerror=end;im.src=src};
+  tex(D.base,0,'B',gl.RGB);tex(D.mask,1,'M',gl.RGB);tex(D.rl,2,'RL',gl.RGBA);tex(D.rr,3,'RR',gl.RGBA);
+  gl.uniform4f(U.cL,R.iL.cx*IW,R.iL.cy*IW,R.iL.R,.14);gl.uniform4f(U.cR,R.iR.cx*IW,R.iR.cy*IW,R.iR.R,-.18);
+}catch(e){end()}
+setTimeout(()=>{if(!ok)end()},8000);
+
+/* bottom-weighted sun rays (left) and twinkling stars (right), a few drifting upward */
+const R_=(a,b)=>a+Math.random()*(b-a);
+const motes=Array.from({length:34},()=>({x:R_(0,1),y:R_(.78,1),vy:R_(.006,.02),ph:R_(0,6.3),s:R_(1.5,3.5),up:Math.random()<.3}));
+const stars=Array.from({length:34},()=>({x:R_(.04,.96),y:Math.random()<.78?R_(.8,.99):R_(.55,.8),vy:Math.random()<.3?R_(.008,.02):0,ph:R_(0,6.3),f:R_(.7,1.8),s:R_(3,8)}));
+function star(g,x,y,L,a){g.globalAlpha=a;const rg=g.createRadialGradient(x,y,0,x,y,L*.5);rg.addColorStop(0,'rgba(255,250,230,1)');rg.addColorStop(1,'rgba(255,215,150,0)');g.fillStyle=rg;g.beginPath();g.arc(x,y,L*.5,0,6.29);g.fill();
+  g.fillStyle='rgba(255,248,225,.95)';for(let k=0;k<2;k++){g.beginPath();if(k){g.moveTo(x,y-L);g.quadraticCurveTo(x+L*.08,y,x,y+L);g.quadraticCurveTo(x-L*.08,y,x,y-L)}else{g.moveTo(x-L,y);g.quadraticCurveTo(x,y-L*.08,x+L,y);g.quadraticCurveTo(x,y+L*.08,x-L,y)}g.fill()}}
+function fxDraw(t,spl,vis){const g=fg,[ox,oy,iw,ih]=rect,k=iw/IW;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);if(vis<=0)return;
+  const pan=(P,dx,fn)=>{const x0=ox+P[0]*k+dx,y0=oy+P[1]*k,w=(P[2]-P[0])*k,h=(P[3]-P[1])*k;g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();fn(x0,y0,w,h);g.restore()};
+  pan(PL,-spl,(x,y,w,h)=>{g.globalCompositeOperation='lighter';
+    for(let i=0;i<7;i++){const bx=x+w*(.1+i*.14),sw=.55+.45*Math.sin(t*.7+i*1.7),ang=-.18+i*.06+Math.sin(t*.25+i)*.03,L=h*.42;
+      g.save();g.translate(bx,y+h);g.rotate(ang);const gr=g.createLinearGradient(0,0,0,-L);gr.addColorStop(0,`rgba(255,206,120,${.62*sw*vis})`);gr.addColorStop(.45,`rgba(255,214,150,${.22*sw*vis})`);gr.addColorStop(1,'rgba(255,220,160,0)');
+      g.fillStyle=gr;g.beginPath();g.moveTo(-w*.025,0);g.lineTo(w*.025,0);g.lineTo(w*.07,-L);g.lineTo(-w*.07,-L);g.closePath();g.fill();g.restore()}
+    const gl2=g.createRadialGradient(x+w/2,y+h*1.05,0,x+w/2,y+h*1.05,w*.8);gl2.addColorStop(0,`rgba(255,205,120,${.45*vis})`);gl2.addColorStop(1,'rgba(255,215,140,0)');g.fillStyle=gl2;g.fillRect(x,y+h*.5,w,h*.5);
+    for(const m of motes){let yy=m.y-(m.up?(t*m.vy)%0.6:0);const a=(m.up?Math.max(0,1-(m.y-yy)/.6):1)*(.5+.5*Math.sin(t*1.5+m.ph))*vis;
+      g.globalAlpha=Math.min(1,a*1.1);const rg=g.createRadialGradient(x+m.x*w,y+yy*h,0,x+m.x*w,y+yy*h,m.s*2.8);rg.addColorStop(0,'rgba(255,240,200,1)');rg.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=rg;g.beginPath();g.arc(x+m.x*w,y+yy*h,m.s*2.8,0,6.29);g.fill()}
+    g.globalAlpha=1});
+  pan(PR,spl,(x,y,w,h)=>{g.globalCompositeOperation='lighter';
+    for(const s of stars){let yy=s.y-(s.vy?(t*s.vy)%0.5:0);const fade=s.vy?Math.max(0,1-(s.y-yy)/.5):1,tw=Math.max(0,Math.sin(t*s.f+s.ph))**3;
+      star(g,x+s.x*w,y+yy*h,s.s*(.6+.5*tw)*k*1.6,(.15+.85*tw)*fade*vis)}
+    g.globalAlpha=1})}
+function start(){ok=true;t0=performance.now();requestAnimationFrame(loop)}
+function loop(now){if(!box.isConnected)return;const t=(now-t0)/1000,e=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+  const rip=Math.min(1,t/3.4),ripE=1-(1-rip)**2;
+  const sp=Math.max(0,Math.min(1,(t-splitAt)/1.7)),spl=e(sp)*(innerWidth/2+rect[2]/2+20);
+  if(sp>0&&!box.classList.contains('split'))box.classList.add('split');if(sp>=.97)end();
+  gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4f(U.rc,...rect);gl.uniform1f(U.t,t);gl.uniform1f(U.rip,ripE);gl.uniform1f(U.spl,spl);gl.uniform1f(U.dpr,dpr);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  fxDraw(t,spl,Math.min(1,Math.max(0,(t-1.8)/1.4)));
+  if(sp<1)requestAnimationFrame(loop)}
+}}
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c27f"/><stop offset=".55" stop-color="#b88b43"/><stop offset="1" stop-color="#8a6128"/></linearGradient>
+</defs></svg>
+
+<style>
+.poster{max-width:1240px;margin:22px auto;background:var(--paper);position:relative;border:3px solid #6e7d68;outline:1px solid var(--gold);outline-offset:-12px;box-shadow:0 30px 80px rgba(30,40,25,.45)}
+.poster::after{content:"";position:absolute;inset:16px;border:1px solid rgba(184,139,67,.6);pointer-events:none}
+.frieze{height:118px;background:url(img/frieze-top.jpg) 0 0/auto 100% repeat-x;border-bottom:3px double var(--gold)}
+.frieze.bot{height:84px;background-image:url(img/frieze-bottom.jpg);border:0;border-top:3px double var(--gold)}
+nav.top{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;padding:14px 20px 0;font:600 13px/1 Cinzel,serif;letter-spacing:.08em}
+nav.top a{text-decoration:none;padding:12px 4px;color:var(--olive);border-bottom:1px solid transparent}
+nav.top a:hover{border-color:var(--gold)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:24px;align-items:center;padding:18px 40px 8px}
+.pillar{height:100%;min-height:380px;border-radius:999px 999px 18px 18px;background:url(img/pattern.jpg) center 62%/cover;border:2px solid var(--gold);box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--gold)}
+.logo svg{width:100%;height:auto;display:block}
+.hero .lede{text-align:center;font:italic 500 21px/1.45 "Cormorant Garamond",serif;max-width:560px;margin:4px auto 0;color:#4a3d2c}
+#title{font-size:clamp(46px,8.2vw,108px);margin:26px 20px 6px}
+.timeline{overflow:hidden;padding:52px 0 58px;margin-top:-8px;position:relative;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.timeline{perspective:900px}
+.tltrk{display:flex;width:max-content;position:relative;transform-style:preserve-3d}
+.tltrk .tl{will-change:transform}
+.tltrk .tl::before{content:"";position:absolute;left:-14px;right:-14px;top:33px;height:2px;background:var(--gold)}
+
+
+.tl{flex:0 0 118px;display:flex;flex-direction:column;align-items:center;position:relative;text-decoration:none}
+.tl b{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:600 14px Cinzel,serif;color:#fff8e8;border:3px solid var(--paper);box-shadow:0 0 0 2px var(--gold);position:relative;z-index:1;transition:transform .3s}
+.tl:hover b{transform:scale(1.1)}
+.tl span{position:absolute;width:130px;text-align:center;font:italic 500 15px/1.15 "Cormorant Garamond",serif;color:#4a3d2c}
+.tl:nth-child(odd) span{bottom:82px}.tl:nth-child(even) span{top:82px}
+</style>
+<div class="poster">
+<div class="frieze" role="img" aria-label="Lily frieze from Mucha's Documents décoratifs"></div>
+<nav class="top"><a href="#zodiac">Zodiac</a><a href="#seasons">The Seasons</a><a href="#seasons2">Seasons Retold</a><a href="#reverie">Rêverie</a><a href="#monaco">Monaco</a><a href="#moon">The Moon</a><a href="#dancer">The Dancer</a><a href="#gallery">Gallery</a><a href="#style">The Mucha style</a></nav>
+
+<header class="hero">
+  <div class="pillar" aria-hidden="true"></div>
+  <div>
+    <div class="logo" id="logo" aria-label="Maison Mucha — Art Nouveau logo"></div>
+    <p class="lede">A living album of Alphonse Mucha’s posters and decorative panels — the whiplash line, the flowering halo and the women of Art Nouveau, set in motion.</p>
+  </div>
+  <div class="pillar" aria-hidden="true" style="transform:scaleX(-1)"></div>
+</header>
+
+<style>
+#helpw{position:relative;display:flex;justify-content:center;margin:30px 0 -16px;z-index:20}
+#helpbtn{appearance:none;border:0;padding:0;width:64px;height:64px;border-radius:50%;background:none;perspective:500px}
+#helpbtn:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+.hflip{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,1.4,.5,1)}
+#helpw.on .hflip{transform:rotateY(180deg)}
+.hside{display:block;position:absolute;inset:0;border-radius:50%;overflow:hidden;backface-visibility:hidden;border:2px solid var(--gold);box-shadow:0 0 0 3px var(--paper),0 0 0 4px rgba(184,139,67,.6),0 6px 14px rgba(60,40,20,.25)}
+.hside img,.hside canvas{width:100%;height:100%;display:block}
+.hside.back{transform:rotateY(180deg)}
+#helpbtn .q{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--rust);color:#fff8e8;font:600 13px/22px Cinzel,serif;box-shadow:0 0 0 2px var(--paper);transition:opacity .3s}
+#helpw.on .q{opacity:0}
+#helpbtn:not(:hover) .front{animation:hglow 3.5s ease-in-out infinite}
+@keyframes hglow{50%{box-shadow:0 0 0 3px var(--paper),0 0 0 4px rgba(184,139,67,.6),0 0 18px rgba(214,170,90,.7)}}
+#helppan{position:absolute;top:80px;left:50%;width:min(420px,92vw);transform:translate(-50%,-8px) scale(.96);opacity:0;visibility:hidden;transition:opacity .35s .3s,transform .45s .3s,visibility 0s .75s;
+ background:#fbf5e7;border:1px solid #dcc79b;border-radius:18px;box-shadow:0 18px 40px rgba(60,40,20,.28);padding:14px 14px 12px}
+#helpw.on #helppan{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition-delay:.35s,.35s,0s}
+#helppan::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;background:#fbf5e7;border-left:1px solid #dcc79b;border-top:1px solid #dcc79b;transform:translateX(-50%) rotate(45deg)}
+#helppan h2{margin:0 0 8px;font:600 15px Cinzel,serif;color:var(--rust);display:flex;justify-content:space-between;align-items:center}
+#hclose{appearance:none;border:0;background:none;width:44px;height:44px;margin:-12px -10px -12px 0;font:600 20px Cinzel,serif;color:var(--olive)}
+#hlog{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.hm{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15.5px;line-height:1.45;animation:hin .35s ease}
+.hm.her{align-self:flex-start;background:#f1e3c3;border-bottom-left-radius:4px}
+.hm.me{align-self:flex-end;background:#5f6d3d;color:#fbf5e7;border-bottom-right-radius:4px}
+.hm b{font:600 14px Cinzel,serif;color:var(--rust)}
+.hgo{display:inline-block;margin-top:4px;color:var(--olive);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{appearance:none;border:1px solid var(--gold);background:#fbf5e7;border-radius:999px;padding:8px 12px;min-height:36px;font:500 14.5px "EB Garamond",serif;color:var(--olive)}
+.chips button:hover{background:#efe0bc}
+@keyframes hin{from{opacity:0;transform:translateY(6px)}}
+#hform{display:flex;gap:6px;margin-top:10px}
+#hin{flex:1;min-height:44px;border:1px solid #d6c08f;border-radius:999px;padding:0 14px;font:16px "EB Garamond",serif;background:#fffaf0;color:var(--ink)}
+#hin:focus{outline:2px solid var(--gold)}
+#hform button{min-height:44px;min-width:44px;border:0;border-radius:999px;background:var(--rust);color:#fff8e8;font:600 13px Cinzel,serif;padding:0 14px}
+</style>
+<div id="helpw">
+ <button id="helpbtn" aria-expanded="false" aria-controls="helppan" aria-label="Help — ask the guide"><span class="hflip"><span class="hside front"><img src="img/help-flower.jpg" alt=""></span><span class="hside back"><canvas id="hface"></canvas></span></span><span class="q" aria-hidden="true">?</span></button>
+ <div id="helppan" role="dialog" aria-label="Help guide"><h2>Your guide <button id="hclose" aria-label="Close help">×</button></h2><div id="hlog" aria-live="polite"></div>
+ <form id="hform"><input id="hin" type="text" autocomplete="off" placeholder="Ask about the site or a painting…" aria-label="Your question"><button type="submit">Ask</button></form></div>
+</div>
+<h1 class="gl" id="title" data-text="ART NOUVEAU">Art Nouveau</h1>
+
+
+<style>
+.belt{position:relative;height:310px;overflow:hidden;perspective:900px;margin:-6px 0 0;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.belt .trk{position:absolute;left:0;top:50%;height:0;transform-style:preserve-3d}
+.belt a{position:absolute;top:0;width:150px;height:210px;margin-top:-105px;border-radius:18px;overflow:hidden;display:block;box-shadow:0 10px 24px rgba(60,45,25,.22);transform-origin:50% 50%;will-change:transform}
+.belt img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;pointer-events:none}
+.belt a:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+@media(max-width:600px){.belt{height:260px}.belt a{width:112px;height:160px;margin-top:-80px;border-radius:14px}}
+</style>
+<div class="belt" id="belt" aria-label="Mucha artworks — choose one to jump to it"><div class="trk" id="trk"></div></div>
+<div class="timeline" id="timeline"></div>
+
+<style>
+.band{background:var(--band) url(img/pattern.jpg) center/700px;position:relative;margin:10px 0 0;color:#f6ead2}
+.band::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(98,62,40,.94),rgba(84,52,33,.96))}
+.band>*{position:relative}
+.band .gl{color:#f2dfb6;font-size:clamp(40px,6.5vw,84px);padding:44px 20px 10px}
+.zgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:34px;align-items:center;padding:18px 44px 56px}
+.zgrid h3{font:600 17px/1.2 Cinzel,serif;color:#e8c98a;margin:0 0 10px;letter-spacing:.04em}
+.zgrid p{font-size:16.5px;color:#f1e3c7}
+.zframe{position:relative;border-radius:999px 999px 14px 14px;padding:12px;background:linear-gradient(#d9b874,#9c6f33);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.zframe .in{position:relative;border-radius:999px 999px 8px 8px;overflow:hidden;aspect-ratio:1400/1859;background:#d8b788}
+.zframe canvas,.zframe img{position:absolute;inset:0;width:100%;height:100%}
+.cap{font:italic 500 16px "Cormorant Garamond",serif;text-align:center;margin-top:12px;color:#ecd8b2}
+</style>
+<section class="band" id="zodiac">
+  <h2 class="gl" data-text="ZODIAC">Zodiac</h2>
+  <div class="zgrid">
+    <div>
+      <h3>Alphonse Mucha, 1860–1939</h3>
+      <p>Born in Ivančice in Moravia, Mucha arrived in Paris in 1887 and spent years illustrating books and magazines. At the end of 1894 he was asked, almost by accident, to design a poster for Sarah Bernhardt’s play <i>Gismonda</i>. It appeared on the streets in January 1895 and made him famous overnight.</p>
+      <p>Bernhardt signed him to a six-year contract, and the printer Champenois turned his designs into posters, calendars and decorative panels. Paris began to call the whole look <i>le style Mucha</i> — long before anyone said “Art Nouveau”.</p>
+    </div>
+    <figure style="margin:0">
+      <div class="zframe"><div class="in"><img id="zimg" src="img/zodiac.jpg" alt="Mucha's Zodiac: a woman in profile with a jewelled headdress before a ring of zodiac signs"><canvas id="zgl"></canvas><canvas id="zov"></canvas></div></div>
+      <figcaption class="cap">Zodiac, 1896 · colour lithography</figcaption>
+    </figure>
+    <div>
+      <h3>The wheel of the year</h3>
+      <p>Designed in 1896 as a calendar for Champenois, <i>Zodiac</i> was soon bought by the magazine <i>La Plume</i> for its own calendar. A woman in strict profile sits inside a great wheel of the twelve signs, the circle working as both clock and halo.</p>
+      <p>Her headdress is pure invention — snowflake jewels, hanging crystals and a gem-set crescent — while her hair spills out in the looping strands critics nicknamed “macaroni”. Sun and moon medallions sit in the lower corners.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#seasons{padding:48px 34px 56px;background:linear-gradient(var(--paper),#efe2c5)}
+#seasons .gl{font-size:clamp(40px,6.5vw,84px)}
+.intro{max-width:720px;margin:16px auto 30px;text-align:center;font:italic 500 20px/1.45 "Cormorant Garamond",serif;color:#4a3d2c}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.panel{appearance:none;border:0;padding:0;background:none;font:inherit;color:inherit;text-align:center}
+.pf{position:relative;padding:9px;border-radius:999px 999px 10px 10px;background:linear-gradient(#e0c483,#a57a3b);box-shadow:0 14px 30px rgba(70,50,25,.3);transition:transform .4s ease,box-shadow .4s}
+.panel:hover .pf,.panel:focus-visible .pf{transform:translateY(-6px);box-shadow:0 22px 40px rgba(70,50,25,.4)}
+.panel:focus-visible{outline:2px solid var(--rust);outline-offset:6px;border-radius:12px}
+.pf .in{position:relative;border-radius:999px 999px 5px 5px;overflow:hidden;aspect-ratio:820/1560;background:#e6dcc4}
+.pf canvas,.pf img{position:absolute;inset:0;width:100%;height:100%}
+.plate{display:inline-block;margin-top:14px;padding:7px 18px;border:1px solid var(--gold);border-radius:3px;font:600 15px Cinzel,serif;letter-spacing:.12em;color:var(--olive);background:#f8f0dc}
+.hint{display:block;margin-top:6px;font:italic 500 15px "Cormorant Garamond",serif;color:#7a6548}
+@media(max-width:860px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.zgrid{grid-template-columns:1fr;padding:10px 22px 44px}.zgrid figure{order:-1;max-width:420px;margin:0 auto!important;width:100%}.hero{grid-template-columns:1fr;padding:12px 18px}.pillar{display:none}}
+</style>
+<section id="seasons">
+  <h2 class="gl" data-text="THE SEASONS">The Seasons</h2>
+  <p class="intro">Mucha’s first set of decorative panels, printed in 1896 to hang on ordinary walls. Each season becomes a woman in her own landscape. Choose one to open her story.</p>
+  <div class="panels" id="panels"></div>
+</section>
+
+
+<style>
+#seasons2{position:relative;padding:48px 34px 56px;background:#f4ead0}
+#seasons2::before{content:"";position:absolute;inset:0;background:url(img/pattern2-flowers.jpg) center/420px;opacity:.12;pointer-events:none}
+#seasons2>*{position:relative}
+#seasons2 .gl{font-size:clamp(36px,6vw,80px)}
+.frieze2{height:96px;background:url(img/frieze2.jpg) 0 0/auto 100% repeat-x;border-block:3px double var(--gold)}
+.s2wrap{display:grid;grid-template-columns:90px minmax(0,1fr) 90px;gap:22px;align-items:stretch}
+.pil2{border-radius:999px 999px 14px 14px;background:url(img/pillar2.jpg) center/cover;border:2px solid var(--gold);box-shadow:inset 0 0 0 4px #f4ead0,inset 0 0 0 5px var(--gold)}
+@media(max-width:860px){.s2wrap{grid-template-columns:1fr}.pil2{display:none}}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:44px;align-items:center;padding:54px 48px;position:relative}
+.feat.rev{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.feat.rev .art{order:2}
+.feat .gl{font-size:clamp(36px,5.4vw,70px);justify-content:flex-start;margin-bottom:6px}
+.feat .meta{font:italic 500 18px "Cormorant Garamond",serif;color:#6b5840;margin:8px 0 14px}
+.feat p{max-width:620px}
+.art{position:relative;padding:10px;border-radius:18px;background:linear-gradient(#e2c682,#a27637);box-shadow:0 22px 50px rgba(50,35,20,.35)}
+.art .in{position:relative;border-radius:10px;overflow:hidden}
+.art canvas,.art .in img{position:absolute;inset:0;width:100%;height:100%}
+.art.arch,.art.arch .in{border-radius:999px 999px 12px 12px}
+.dark{background:#22303a;color:#eadfc8}
+.dark .gl{color:#e8d3a2}.dark .meta{color:#c9b897}
+.teal{background:#1f4b4f url(img/pattern2-flowers.jpg) center/360px;color:#f3e8d0}
+.teal::before{content:"";position:absolute;inset:0;background:rgba(24,62,66,.93)}
+.teal>*{position:relative}.teal .gl{color:#f0d9a4}.teal .meta{color:#cfe0d6}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.notes div{background:rgba(255,250,238,.08);border:1px solid rgba(214,180,120,.5);border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.5}
+.light .notes div{background:#fbf5e7;border-color:#dcc79b}
+.notes b{display:block;font:600 14px Cinzel,serif;margin-bottom:3px}
+.light .notes b{color:var(--rust)}.dark .notes b{color:#e7b77a}.teal .notes b{color:#f2b98a}
+@media(max-width:860px){.feat,.feat.rev{grid-template-columns:1fr;padding:40px 22px}.feat.rev .art{order:0}.notes{grid-template-columns:1fr}.feat .art{max-width:440px;margin:0 auto;width:100%}.feat .gl{justify-content:center}}
+#gallery{padding:50px 40px 56px;background:linear-gradient(#efe2c5,var(--paper))}
+#gallery .gl{font-size:clamp(36px,5.6vw,74px)}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:30px}
+.gcard{background:#fbf5e7;border:1px solid #dcc79b;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(80,60,30,.15);display:flex;flex-direction:column}
+.gcard .im{height:300px;background:#e9dcc0 url(img/pattern2-flowers.jpg) center/260px;display:grid;place-items:center;padding:12px}
+.gcard img{max-height:276px;width:auto;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.gcard .tx{padding:14px 16px 18px}
+.gcard h4{margin:0;font:600 16px/1.25 Cinzel,serif;color:var(--rust)}
+.gcard .yr{font:italic 500 16px "Cormorant Garamond",serif;color:#6b5840;margin:2px 0 8px}
+.gcard p{font-size:15.5px;line-height:1.5;margin:0}
+@media(max-width:1000px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.gal{grid-template-columns:1fr}}
+</style>
+<div class="frieze2" aria-hidden="true"></div>
+<section id="seasons2">
+  <h2 class="gl" data-text="SEASONS RETOLD">Seasons Retold</h2>
+  <p class="intro">The panels sold so well that Mucha painted the year again. In this later set the women stand upright and calm inside ornamental borders, each holding her season’s gifts. Choose one to open her story.</p>
+  <div class="s2wrap"><div class="pil2" aria-hidden="true"></div><div class="panels" id="panels2"></div><div class="pil2" aria-hidden="true" style="transform:scaleX(-1)"></div></div>
+</section>
+<div class="frieze2" aria-hidden="true"></div>
+
+<section class="feat light" id="reverie">
+  <div class="art"><div class="in" style="aspect-ratio:1100/1471"><img src="img/reverie.jpg" alt="Mucha's Rêverie: a young woman with a portfolio of prints before a circle of flowers"><canvas></canvas></div></div>
+  <div>
+    <h2 class="gl" data-text="REVERIE">Rêverie</h2>
+    <p class="meta">Rêverie (Daydream), 1897 · colour lithography for F. Champenois</p>
+    <p>Mucha’s printer, Ferdinand Champenois, commissioned this design to advertise his own firm — his name and address sit in the plaque at the top, and the year 1898 in the corners, because it was first issued as a calendar. It was so popular that it was soon sold without any text as a decorative panel.</p>
+    <p>A young woman sits with a portfolio of prints open on her lap, but she has stopped looking at them. She looks out at us, lost in thought, and the whole picture is built around that pause.</p>
+    <div class="notes">
+      <div><b>The flower halo</b>A great ring of pink blossom and dark fan-shaped umbels frames her head. Here it slowly turns, like the drift of a daydream.</div>
+      <div><b>Lattice behind</b>Inside the ring, a pale screen of looping purple ironwork lifts her head away from the dark background.</div>
+      <div><b>The jewelled collar</b>A semicircle of Byzantine-style ornament at her neckline repeats the shape of the halo above it.</div>
+      <div><b>The portfolio</b>The open folder of prints is a quiet joke: an advert for a printer, showing someone admiring prints.</div>
+    </div>
+  </div>
+</section>
+
+<section class="feat rev teal" id="monaco">
+  <div class="art"><div class="in" style="aspect-ratio:1087/1615"><img src="img/monaco.jpg" alt="Mucha's Monaco Monte-Carlo poster: a kneeling woman inside wheels of flowers"><canvas></canvas></div></div>
+  <div>
+    <h2 class="gl" data-text="MONACO">Monaco</h2>
+    <p class="meta">Monaco · Monte-Carlo, 1897 · poster for the PLM railway</p>
+    <p>A travel poster for the Paris–Lyon–Méditerranée railway, whose small print at the bottom advertises tickets and luxury trains to the Riviera. Mucha sells the journey as a feeling: a young woman kneels by the sea, hands clasped, looking up in delight at the sky of Monaco.</p>
+    <p>Around her, flowers grow into two great wheels. Their stems radiate like spokes, so the plants seem to whirl — many viewers see a playful nod to the roulette wheels of the Monte-Carlo casino.</p>
+    <div class="notes">
+      <div><b>The great wreath</b>Lilac, hydrangea, lilies and fruit circle her head on long red stems. Here it turns one way…</div>
+      <div><b>The second wheel</b>…while the smaller wheel of buds and pink flowers on the right turns the other way, as if the two were geared together.</div>
+      <div><b>Birds of passage</b>Small birds perch along the top of the wreath — travellers, like the passengers the poster hoped for.</div>
+      <div><b>Riviera colour</b>Turquoise sea against a sunset of coral and peach: some of the warmest colour in any of his adverts.</div>
+    </div>
+  </div>
+</section>
+
+<section class="feat dark" id="moon">
+  <div class="art arch"><div class="in" style="aspect-ratio:554/1074"><img src="img/moon.jpg" alt="Mucha's The Moon: a woman with a crescent behind her head and a starry robe"><canvas></canvas></div></div>
+  <div>
+    <h2 class="gl" data-text="THE MOON">The Moon</h2>
+    <p class="meta">From The Moon and the Stars, 1902 · colour lithography</p>
+    <p>In 1902 Mucha made a set of four tall panels — The Moon, the Evening Star, the Pole Star and the Morning Star. They are quieter and more mysterious than his earlier work: muted blue-greens instead of pinks and golds, and women who seem to be thinking rather than posing.</p>
+    <p>This figure is framed by a pale crescent moon. She raises a hand to her lips as if keeping a secret and wraps herself in a robe sprinkled with tiny stars. On this page the stars on her robe turn slowly, each at its own pace.</p>
+    <div class="notes">
+      <div><b>The crescent halo</b>The moon replaces Mucha’s usual flower circle — the same device, turned to night.</div>
+      <div><b>A starry robe</b>Dozens of small six-pointed stars are scattered over the drapery like a night sky.</div>
+      <div><b>Hand to lips</b>A gesture of silence and secrets, the mood of night.</div>
+      <div><b>Softer drawing</b>Firm outlines give way to softer, painterly shading — a sign of Mucha’s style changing after 1900.</div>
+    </div>
+  </div>
+</section>
+
+<section class="feat rev light" id="dancer" style="background:#f6efdf">
+  <div class="art"><div class="in" style="aspect-ratio:1200/1255"><img src="img/dancer.jpg" alt="Fritz Zeymer's The Dancer Gertrude Barrison"><canvas></canvas></div></div>
+  <div>
+    <h2 class="gl" data-text="THE DANCER">The Dancer</h2>
+    <p class="meta">Fritz Zeymer, The Dancer Gertrude Barrison, 1907 · Vienna</p>
+    <p>This one is not by Mucha — and that is why it belongs here. Fritz Zeymer was a young designer in Vienna, where Art Nouveau took a different path, the Secession. His print shows the dancer Gertrude Barrison, once one of the vaudeville “Barrison Sisters”, who became a solo dancer in Vienna.</p>
+    <p>Compare it with Mucha. Instead of flowing curves there are squares, checks and half-circles; instead of soft shading, flat blocks of green, blue and coral. Only the frame keeps the whiplash line, with small round ornaments hung along it. On this page those ornaments have come loose and drift around the picture.</p>
+    <div class="notes">
+      <div><b>Geometry</b>Checkerboard ribbons and a band of black-and-white squares are the Vienna signature.</div>
+      <div><b>Movement</b>The rows of green arcs behind her read like the sweep of her skirt in motion.</div>
+      <div><b>Dotted light</b>Fields of small dots suggest stage light falling on the dancer.</div>
+      <div><b>Paris and Vienna</b>Mucha decorates the woman; Zeymer turns the whole picture into pattern.</div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <h2 class="gl" data-text="THE GALLERY">The Gallery</h2>
+  <p class="intro">More works from the folder, with what to look for in each.</p>
+  <div class="gal" id="gal"></div>
+</section>
+
+<style>
+#style{padding:50px 40px 60px;background:#f3e9d3}
+#style .gl{font-size:clamp(36px,5.6vw,74px)}
+.sgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,.9fr);gap:34px;margin-top:30px;align-items:start}
+.arch{border-radius:999px 999px 10px 10px;overflow:hidden;border:2px solid var(--gold);box-shadow:inset 0 0 0 5px var(--paper);padding:7px;background:var(--paper)}
+.arch img{border-radius:999px 999px 6px 6px}
+.traits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.trait{background:#fbf4e4;border:1px solid #dcc79b;border-radius:14px;padding:16px 18px}
+.trait h4{margin:0 0 6px;font:600 16px/1.2 Cinzel,serif;color:var(--rust)}
+.trait p{margin:0;font-size:16px}
+.trait svg{width:34px;height:34px;float:right;margin:-4px -4px 4px 8px}
+@media(max-width:860px){.sgrid{grid-template-columns:1fr}.traits{grid-template-columns:1fr}.sgrid .arch{max-width:340px;margin:0 auto}}
+footer{text-align:center;padding:26px 20px 30px;font:italic 500 16px "Cormorant Garamond",serif;color:#5a4a35}
+footer .mini{width:220px;margin:0 auto 10px}
+</style>
+<section id="style">
+  <h2 class="gl" data-text="THE MUCHA STYLE">The Mucha Style</h2>
+  <div class="sgrid">
+    <figure style="margin:0"><div class="arch"><img src="img/gismonda.jpg" alt="Mucha's poster for Gismonda starring Sarah Bernhardt" loading="lazy"></div><figcaption class="cap" style="color:#5a4a35">Gismonda, 1894–95</figcaption></figure>
+    <div>
+      <p style="font-size:18px">The <i>Gismonda</i> poster broke every rule of the Paris billboard. It was tall and narrow, nearly life-size, and quiet in colour — Bernhardt stands in Byzantine robes holding a palm frond, framed by an arch that glows like a mosaic. People bribed bill-stickers or cut copies off the walls at night.</p>
+      <div class="traits" id="traits"></div>
+    </div>
+    <figure style="margin:0"><div class="arch"><img src="img/pattern.jpg" alt="Lily design from Mucha's Documents décoratifs" loading="lazy"></div><figcaption class="cap" style="color:#5a4a35">Documents décoratifs, 1902 — a pattern book for craftsmen</figcaption></figure>
+  </div>
+</section>
+
+<div class="frieze bot" aria-hidden="true"></div>
+<footer><div class="mini" id="logo2"></div>Images: Alphonse Mucha, public domain. A study page in the Art Nouveau manner.</footer>
+</div>
+
+<style>
+#detail{position:fixed;inset:0;z-index:50;overflow-y:auto;overflow-x:hidden;visibility:hidden;background:radial-gradient(ellipse at 50% 40%,#f7efdc,#eadbb9 70%,#dcc89f)}
+#detail.open{visibility:visible}
+#detail .veil{position:fixed;inset:0;background:url(img/pattern.jpg) center/600px;opacity:.07;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:0;transition:opacity 1.2s}
+#detail.grown #fx{opacity:1}
+.dcontent{position:relative;min-height:100%;padding:26px 40px 60px}
+#vines{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
+#vines .stem{fill:none;stroke-linecap:round}
+#vines .lf{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+#vines .lf.on{transform:scale(1)}
+.dhead{position:relative;z-index:3;text-align:center;max-width:760px;margin:0 auto;padding:10px 24px 14px;background:rgba(247,239,220,.96);border-radius:20px}
+.dhead .gl{font-size:clamp(40px,6vw,80px)}
+.dhead .sub{font:italic 500 19px/1.4 "Cormorant Garamond",serif;color:#5a4732;margin-top:10px}
+.dgrid{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px) minmax(0,1fr);gap:28px 80px;margin-top:56px;align-items:start}
+.col{display:grid;gap:30px}
+.node{opacity:0;transform:translateY(16px) scale(.92);transition:opacity .6s,transform .6s cubic-bezier(.3,1.4,.5,1)}
+.node.show{opacity:1;transform:none}
+.medrow{display:flex}
+.col.l .medrow{justify-content:flex-end}
+.med{width:104px;height:104px;border-radius:50%;background-repeat:no-repeat;border:4px solid var(--paper);box-shadow:0 0 0 2px var(--gold),0 0 0 6px rgba(184,139,67,.25),0 8px 18px rgba(60,40,20,.3);flex:none}
+.ntext{margin-top:10px;background:#fbf5e7;border:1px solid #dcc79b;border-radius:14px;padding:12px 16px;box-shadow:0 6px 16px rgba(80,60,30,.12)}
+.col.l .ntext{text-align:right}
+.ntext h4{margin:0 0 4px;font:600 15px/1.25 Cinzel,serif;color:var(--rust);letter-spacing:.03em}
+.ntext p{margin:0;font-size:15.5px;line-height:1.5}
+.card{position:relative;perspective:1400px;z-index:3}
+.cardinner{position:relative;transform-style:preserve-3d}
+.cface{position:relative;padding:11px;border-radius:999px 999px 12px 12px;background:linear-gradient(#e7cc8c,#9d7234);box-shadow:0 30px 60px rgba(60,40,20,.45);backface-visibility:hidden}
+.cface .in{position:relative;border-radius:999px 999px 6px 6px;overflow:hidden;aspect-ratio:820/1560}
+.cface canvas,.cface img{position:absolute;inset:0;width:100%;height:100%}
+.cback{position:absolute;inset:0;border-radius:999px 999px 12px 12px;background:url(img/pattern.jpg) center/cover;border:11px solid #b88b43;transform:rotateY(180deg);backface-visibility:hidden}
+.card .plate{display:block;text-align:center;margin:14px auto 0;width:max-content}
+.tech{position:relative;z-index:3;margin:52px auto 0;max-width:1000px;background:#fbf5e7;border:1px solid #dcc79b;border-radius:20px;padding:22px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
+.tech.show{opacity:1;transform:none}
+.tech h4{margin:0 0 8px;font:600 16px Cinzel,serif;color:var(--rust)}
+.tech ul{margin:0;padding-left:18px}.tech li{margin-bottom:6px;font-size:16px}
+.sw{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1px solid #cdb68a}
+.sw i{flex:1}
+.swl{display:flex;justify-content:space-between;font:12.5px Cinzel,serif;color:#6d5b42;margin-top:6px}
+#close{position:fixed;top:16px;right:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);background:#f8efda;color:var(--olive);font:600 24px/1 Cinzel,serif;display:none}
+#detail.open~#close{display:block}
+#close:focus-visible{outline:3px solid var(--rust)}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr;gap:26px}.card{order:-1;width:min(70vw,320px);margin:0 auto}.col.l .medrow{justify-content:flex-start}.col.l .ntext{text-align:left}.tech{grid-template-columns:1fr}.dcontent{padding:22px 22px 50px}}
+#hb{position:fixed;left:0;top:0;width:92px;height:90px;pointer-events:none;z-index:9999;will-change:transform;display:none}
+#hb .flip{position:absolute;inset:0;transition:transform .25s}
+#hb img{position:absolute;max-width:none}
+#hb .wb{animation:flapB .11s ease-in-out infinite alternate}
+#hb .wf{animation:flapF .11s ease-in-out infinite alternate}
+@keyframes flapF{from{transform:rotate(-4deg) scaleY(1)}to{transform:rotate(16deg) scaleY(.22)}}
+@keyframes flapB{from{transform:rotate(3deg) scaleY(1)}to{transform:rotate(-12deg) scaleY(.3)}}
+.bloom{position:fixed;pointer-events:none;z-index:9998;width:40px;height:35px;background:url(img/flower.png) center/contain no-repeat;animation:bloom 1.5s cubic-bezier(.2,1.2,.4,1) forwards}
+@keyframes bloom{0%{transform:translate(-50%,-50%) translate(0,0) rotate(var(--r0)) scale(0);opacity:0}25%{opacity:1}55%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(var(--r1)) scale(var(--s));opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),calc(var(--dy) + 18px)) rotate(var(--r1)) scale(calc(var(--s)*.9));opacity:0}}
+</style>
+<div id="detail" role="dialog" aria-modal="true" aria-label="Season details">
+  <div class="veil"></div>
+  <canvas id="fx"></canvas>
+  <div class="dcontent" id="dcontent">
+    <svg id="vines"></svg>
+    <div class="dhead"><h2 class="gl" id="dtitle" data-text="SPRING"></h2><p class="sub" id="dsub"></p></div>
+    <div class="dgrid">
+      <div class="col l" id="coll"></div>
+      <div class="card" id="card"><div class="cardinner" id="cardinner"><div class="cface"><div class="in"><img id="cimg" alt=""><canvas id="ccan"></canvas></div></div><div class="cback"></div></div><span class="plate" id="cplate"></span></div>
+      <div class="col r" id="colr"></div>
+    </div>
+    <div class="tech" id="tech"></div>
+  </div>
+</div>
+<button id="close" aria-label="Close season details">×</button>
+<div id="hb" aria-hidden="true"><div class="flip"><img class="wb" src="img/hb-back.png" alt=""><img class="bd" src="img/hb-body.png" alt=""><img class="wf" src="img/hb-front.png" alt=""></div></div>
+
+<script src="data.js"></script>
+<script src="zodiac-data.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a), TAU=Math.PI*2;
+Object.assign(EYES,{"spring2":[{"x":0.46037,"y":0.32317,"rx":0.01585,"ry":0.00732,"a":0.05,"skin":[216,198,179],"lash":[48,34,26]},{"x":0.51829,"y":0.32317,"rx":0.01585,"ry":0.00732,"a":-0.05,"skin":[216,198,177],"lash":[45,32,22]}],"summer2":[{"x":0.55488,"y":0.375,"rx":0.01585,"ry":0.00854,"a":0.3,"skin":[222,170,130],"lash":[10,13,31]},{"x":0.51829,"y":0.35488,"rx":0.00732,"ry":0.0061,"a":0.3,"skin":[240,205,161],"lash":[23,23,41]}],"autumn2":[{"x":0.57012,"y":0.26951,"rx":0.01829,"ry":0.00854,"a":-0.45,"skin":[209,192,177],"lash":[39,32,40]},{"x":0.51402,"y":0.3061,"rx":0.01707,"ry":0.00854,"a":-0.45,"skin":[202,182,156],"lash":[41,38,42]}],"winter2":[{"x":0.54573,"y":0.37195,"rx":0.01585,"ry":0.00854,"a":-0.25,"skin":[218,179,141],"lash":[64,48,42]},{"x":0.49268,"y":0.39207,"rx":0.01463,"ry":0.00854,"a":-0.3,"skin":[200,145,101],"lash":[47,37,36]}],"reverie":[{"x":0.46973,"y":0.31,"rx":0.01182,"ry":0.00636,"a":0.05,"skin":[228,194,164],"lash":[18,3,7]},{"x":0.54091,"y":0.32091,"rx":0.01182,"ry":0.00636,"a":0.12,"skin":[228,194,164],"lash":[13,4,7]}],"monaco":[{"x":0.39558,"y":0.34775,"rx":0.01104,"ry":0.00644,"a":0.05,"skin":[213,110,57],"lash":[13,0,0]},{"x":0.44434,"y":0.34775,"rx":0.01104,"ry":0.00644,"a":-0.05,"skin":[201,103,51],"lash":[13,1,1]}]});
+const RINGS={"reverie":{"cx":0.49727272727272726,"cy":0.6181818181818182,"a":0.46090909090909093,"b":0.3881818181818182,"R":507,"S1":0.997},"mon1":{"cx":0.36798528058877644,"cy":0.515179392824287,"a":0.36798528058877644,"b":0.36798528058877644,"R":382,"S1":0.95},"mon2":{"cx":0.8206071757129715,"cy":0.8666053357865685,"a":0.18399264029438822,"b":0.18399264029438822,"R":210,"S1":1.04}};
+const MOONPTS=[[298.8,338.8,7],[289.3,350.4,6],[300.8,363.4,10],[227.0,367.9,7],[218.5,371.3,12],[297.7,376.2,10],[194.4,376.9,9],[221.0,378.0,5],[314.9,379.2,8],[185.9,384.3,7],[198.1,396.0,10],[215.7,396.2,8],[195.2,403.2,7],[294.1,409.4,10],[138.9,410.0,14],[314.0,417.3,9],[137.6,418.6,10],[132.3,428.3,14],[330.7,439.6,13],[130.1,440.3,8],[143.5,442.3,11],[166.5,445.6,7],[174.3,450.4,7],[276.7,453.1,13],[323.4,461.9,9],[147.7,465.0,5],[256.4,468.9,12],[261.2,469.5,10],[192.7,471.8,6],[406.2,473.1,10],[222.0,474.5,9],[150.1,476.6,9],[336.8,477.1,13],[182.6,476.6,6],[183.8,482.3,5],[228.2,496.8,8],[236.0,501.3,11],[344.1,500.3,13],[139.7,497.9,7],[398.4,509.0,11],[413.2,510.7,11],[122.5,511.6,9],[382.8,513.7,9],[339.6,519.6,6],[222.1,520.9,11],[233.8,524.8,13],[371.0,527.4,11],[162.7,530.3,9],[244.2,528.3,5],[82.0,534.1,8],[147.1,535.4,8],[332.4,538.0,9],[364.0,546.9,10],[316.6,549.4,11],[278.6,550.4,9],[87.7,553.0,8],[198.3,557.8,5],[78.6,562.5,6],[234.0,565.1,5],[359.0,566.7,10],[205.2,573.9,13],[287.1,574.4,7],[205.7,583.8,7],[356.7,585.8,9],[77.7,588.4,6],[199.3,591.2,5],[136.7,595.9,6],[364.8,601.0,10],[222.4,607.0,9],[162.2,607.4,6],[207.2,608.6,11],[310.5,608.4,9],[238.6,611.5,11],[175.7,609.5,5],[444.6,614.8,15],[252.2,619.1,6],[435.9,626.4,11],[389.7,631.3,11],[164.6,630.9,7],[170.1,629.9,6],[186.8,632.9,11],[423.0,635.3,13],[306.2,632.9,6],[408.3,636.6,9],[136.2,646.7,8],[269.9,645.5,10],[333.6,649.3,9],[377.4,659.0,12],[459.9,656.8,8],[152.3,659.8,7],[273.1,661.0,10],[315.0,662.8,6],[455.0,667.2,10],[389.9,672.7,14],[149.5,672.3,9],[122.5,672.7,4],[272.9,677.7,9],[306.8,683.1,10],[198.6,686.4,9],[395.7,692.2,12],[142.2,692.7,5],[268.8,695.7,11],[209.4,699.5,8],[301.1,702.2,10],[395.6,710.5,14],[261.5,708.6,8],[236.3,719.8,12],[251.4,719.8,7],[420.3,720.4,11],[221.1,722.9,8],[300.4,728.9,11],[390.1,729.8,12],[209.9,734.0,12],[417.8,739.2,4],[214.3,749.5,7],[314.8,749.8,10],[209.1,753.2,8],[269.9,753.9,8],[417.6,757.4,7],[197.2,761.6,10],[341.5,762.1,7],[430.9,763.5,10],[228.8,762.4,7],[368.1,763.1,7],[287.9,767.8,10],[108.9,768.9,9],[264.3,771.0,7],[248.3,776.5,8],[302.4,788.8,9],[242.1,789.6,7],[358.9,792.7,14],[377.9,795.4,12],[206.2,797.1,11],[225.2,797.2,8],[338.7,799.3,10],[187.8,805.7,11],[392.6,809.0,8],[329.4,813.3,10],[266.2,816.3,8],[280.5,818.1,6],[401.8,823.8,12],[294.1,823.4,9],[424.5,824.9,9],[322.8,829.8,12],[402.1,838.1,8],[66.8,839.8,7],[91.5,837.1,5],[307.8,840.4,6],[324.5,846.2,11],[237.9,848.2,6],[109.3,852.3,7],[185.9,853.9,7],[399.5,853.2,8],[333.1,859.4,6],[391.4,865.8,10],[343.1,870.3,8],[429.3,870.3,10],[249.0,872.1,5],[375.9,874.5,9],[359.2,876.1,8],[138.3,909.4,15],[117.1,907.7,10],[391.2,909.2,10],[186.4,912.9,6],[435.9,918.8,12],[107.4,918.1,6],[97.4,924.4,6],[447.7,935.3,13],[378.4,933.5,9],[98.7,950.9,7],[242.6,952.0,5],[456.4,954.5,9],[386.3,966.7,5],[454.9,990.1,8],[420.6,998.3,7],[449.8,1004.5,7],[414.4,1018.1,7],[478.8,1023.3,4],[450.3,1039.8,14],[467.1,1068.5,9]];
+const DSPR=[{"x":0.1319,"y":0.0375,"w":0.0542,"h":0.0533,"ox":0.497,"oy":0.5},{"x":0.3681,"y":0.0694,"w":0.0908,"h":0.0908,"ox":0.502,"oy":0.498},{"x":0.5111,"y":0.0417,"w":0.0575,"h":0.0567,"ox":0.498,"oy":0.5},{"x":0.6319,"y":0.0625,"w":0.085,"h":0.085,"ox":0.503,"oy":0.5},{"x":0.8472,"y":0.0306,"w":0.035,"h":0.035,"ox":0.492,"oy":0.492},{"x":0.9681,"y":0.0347,"w":0.0475,"h":0.0475,"ox":0.503,"oy":0.503},{"x":0.0667,"y":0.2569,"w":0.0733,"h":0.0725,"ox":0.5,"oy":0.498},{"x":0.0833,"y":0.3542,"w":0.0567,"h":0.0567,"ox":0.5,"oy":0.5},{"x":0.9306,"y":0.2292,"w":0.0758,"h":0.075,"ox":0.502,"oy":0.5},{"x":0.9347,"y":0.3472,"w":0.0575,"h":0.0575,"ox":0.502,"oy":0.502},{"x":0.9347,"y":0.6069,"w":0.0817,"h":0.0825,"ox":0.497,"oy":0.498},{"x":0.0528,"y":0.7403,"w":0.0542,"h":0.0542,"ox":0.497,"oy":0.497},{"x":0.0597,"y":0.8681,"w":0.06,"h":0.06,"ox":0.495,"oy":0.495},{"x":0.2958,"y":0.8861,"w":0.0783,"h":0.0792,"ox":0.5,"oy":0.498},{"x":0.7542,"y":0.8306,"w":0.0533,"h":0.0542,"ox":0.5,"oy":0.503},{"x":0.65,"y":0.875,"w":0.0317,"h":0.0317,"ox":0.5,"oy":0.5},{"x":0.8819,"y":0.9,"w":0.0725,"h":0.0733,"ox":0.498,"oy":0.5},{"x":0.5181,"y":0.9722,"w":0.0817,"h":0.0817,"ox":0.497,"oy":0.497}];
+
+
+/* ---------- glyph lettering (cut from the typography sheet) ---------- */
+function glyphSVG(ch){const g=GLYPH[ch];if(!g)return'';return`<span class="gi"><svg viewBox="0 0 ${g[0]} 404" style="width:${(g[0]/404).toFixed(3)}em"><path d="${g[1]}" fill-rule="evenodd"/></svg></span>`}
+const SPROUT='<svg class="sp" viewBox="0 0 40 28"><path d="M20 28C20 18 19 12 20 6" stroke="#5f6d3d" stroke-width="2" fill="none"/><path d="M20 16C12 16 4 10 2 3c8 0 15 4 18 13z" fill="#8c9a5b" stroke="#4d5a2f" stroke-width="1.2"/><path d="M20 12c6-1 13-6 17-11-8-1-15 3-17 11z" fill="#a3ad6c" stroke="#4d5a2f" stroke-width="1.2"/></svg>';
+function buildHeading(el){
+  const text=el.dataset.text;let i=0;
+  const up=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  el.innerHTML=text.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${[...up(w)].map(c=>`<span class="l" style="--i:${i++}">${GLYPH[c]?glyphSVG(c):`<span class="ch">${c.replace(/[&<>"]/g,'')}</span>`}${SPROUT}</span>`).join('')}<svg class="vine" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6 C 12 1, 22 10, 35 5 S 60 1, 72 6 S 92 9, 100 4" vector-effect="non-scaling-stroke"/></svg></span>`).join('');
+  el.setAttribute('aria-label',text);el._n=i;
+  el.querySelectorAll('.vine path').forEach(p=>{p.style.strokeDasharray=400;p.style.strokeDashoffset=400;p.style.transitionDuration=(i*.14)+'s'});
+}
+const heads=[...document.querySelectorAll('.gl[data-text]')];heads.forEach(buildHeading);
+function setOn(el,on){el.classList.toggle('on',on);el.querySelectorAll('.vine path').forEach(p=>p.style.strokeDashoffset=on?0:400)}
+function cycle(el){ if(el._t)return; const run=()=>{setOn(el,true);el._t=setTimeout(()=>{setOn(el,false);el._t=setTimeout(run,el._n*95+1300)},el._n*140+4200)};run()}
+function stop(el){clearTimeout(el._t);el._t=null}
+const hio=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?cycle(e.target):stop(e.target)),{threshold:.3});
+heads.forEach(h=>{if(h.id!=='dtitle')hio.observe(h)});
+
+/* ---------- logo in the specimen's lockup format ---------- */
+let LID=0;
+function glyphRow(word,x0,y0,h,fill,gap=0.03,pre){let w=0;const sc=h/404;[...word].forEach(c=>w+=GLYPH[c][0]*sc+gap*h);w-=gap*h;let x=x0-w/2,out='',defs='';
+  [...word].forEach(c=>{const id='lc'+(LID++),tr=`translate(${x.toFixed(1)} ${y0}) scale(${sc.toFixed(4)})`;
+    defs+=`<clipPath id="${id}"><rect class="lr" x="-60" y="440" width="${GLYPH[c][0]+120}" height="520"/></clipPath>`;
+    out+=`<path clip-path="url(#${id})" transform="${tr}" d="${GLYPH[c][1]}" fill="${fill}" fill-rule="evenodd"/>`;x+=GLYPH[c][0]*sc+gap*h});
+  const vy=y0+h+6;out+=`<path class="lv" d="M${x0-w/2-10} ${vy}c${w*.15} -9 ${w*.3} 9 ${w*.5} 0s${w*.35} -9 ${w*.5+20} 0" fill="none" stroke="#5f6d3d" stroke-width="2.5" stroke-linecap="round"/>`;
+  return {svg:`<defs>${defs}</defs>`+out,w}}
+function logo(){
+  const t1=glyphRow('MAISON',400,118,62,'#2f3d2c',.06), t2=glyphRow('MUCHA',400,186,138,'#2f3d2c',.02);
+  const half=t2.w/2;
+  const swirl=s=>`<g transform="translate(${400+s*(half+14)} 262) scale(${s} 1)" fill="none" stroke="#2f3d2c" stroke-width="5" stroke-linecap="round"><path d="M0 0c30 0 52-18 52-44 0-20-16-34-34-30-16 4-20 24-8 32 10 6 22-2 18-12"/><path d="M8 18c40 4 76-6 98-40" stroke-width="3"/><circle cx="104" cy="-26" r="5" fill="#a24a28" stroke="none"/></g>`;
+  const torch=x=>`<g transform="translate(${x} 70)" fill="#a24a28"><path d="M0 0l-6 12h12z"/><rect x="-2.5" y="12" width="5" height="40" fill="#2f3d2c"/><path d="M-10 52h20l-4 8h-12z" fill="#2f3d2c"/><path d="M0-14c6 6 6 12 0 14-6-2-6-8 0-14z" fill="#b88b43"/></g>`;
+  return `<svg viewBox="0 0 800 470" role="img" aria-label="Maison Mucha — Art Nouveau, Paris and Prague">
+  <g fill="none" stroke="#a24a28" stroke-width="2"><path d="M30 70V30h40M770 70V30h-40M30 400v40h40M770 400v40h-40"/><path d="M44 84V44h40M756 84V44h-40M44 386v40h40M756 386v40h-40" stroke="#b88b43" stroke-width="1.4"/>
+  <path d="M30 30c14 14 14 24 0 30M770 30c-14 14-14 24 0 30M30 440c14-14 14-24 0-30M770 440c-14-14-14-24 0-30" stroke-width="1.6"/></g>
+  <text x="150" y="72" font-family="Cinzel" font-weight="600" font-size="22" fill="#2f3d2c" text-anchor="middle" letter-spacing="3">EST</text>
+  <text x="650" y="72" font-family="Cinzel" font-weight="600" font-size="22" fill="#2f3d2c" text-anchor="middle" letter-spacing="3">1895</text>
+  ${torch(214)}${torch(586)}
+  <g transform="translate(400 58)"><path d="M-120 10c40 0 70-8 92-30M120 10c-40 0-70-8-92-30" fill="none" stroke="#b88b43" stroke-width="2"/><circle r="27" fill="#f3e9d3" stroke="#a24a28" stroke-width="2.5"/><circle r="21" fill="none" stroke="#b88b43" stroke-width="1.2"/>
+   <path d="M0 16C0 4 0-2 0-8M0 2c-8-2-13-8-14-16 8 1 12 6 14 16zM0 2c8-2 13-8 14-16-8 1-12 6-14 16zM0-6c-4-6-4-12 0-18 4 6 4 12 0 18z" fill="#e9d6a2" stroke="#2f3d2c" stroke-width="1.6"/></g>
+  ${t1.svg}${t2.svg}${swirl(1)}${swirl(-1)}
+  <path d="M${400-half} 340H${400+half}" stroke="#b88b43" stroke-width="1.5"/>
+  <text x="${400-half-70}" y="372" font-family="Cinzel" font-weight="600" font-size="19" fill="#2f3d2c" text-anchor="middle" letter-spacing="2">PARIS</text>
+  <text x="${400-half-70}" y="396" font-family="Cinzel" font-size="15" fill="#2f3d2c" text-anchor="middle" letter-spacing="2">ATELIER</text>
+  <text x="${400+half+70}" y="372" font-family="Cinzel" font-weight="600" font-size="19" fill="#2f3d2c" text-anchor="middle" letter-spacing="2">PRAGUE</text>
+  <text x="${400+half+70}" y="396" font-family="Cinzel" font-size="15" fill="#2f3d2c" text-anchor="middle" letter-spacing="2">1860·1939</text>
+  <g transform="translate(400 380)"><path d="M-150-22h300l-22 22 22 22h-300l22-22z" fill="#a24a28"/><path d="M-128-14h256M-128 14h256" stroke="#e2c27f" stroke-width="1.2"/>
+   <text y="7" font-family="Cinzel" font-weight="600" font-size="21" fill="#f8ecd2" text-anchor="middle" letter-spacing="5">ART NOUVEAU</text>
+   <path d="M-40 26c14 14 26 14 40 0 14 14 26 14 40 0" fill="none" stroke="#a24a28" stroke-width="2"/></g>
+  </svg>`}
+$('#logo').innerHTML=logo();$('#logo2').innerHTML=logo();
+/* logo letters grow up one by one, hold, then sink away — same rhythm as the headings */
+function logoReveal(box){const rs=[...box.querySelectorAll('.lr')],vs=[...box.querySelectorAll('.lv')],n=rs.length;
+  vs.forEach(v=>{const L=v.getTotalLength();v.style.strokeDasharray=L;v.style.strokeDashoffset=L;v._L=L});
+  let on=false,t0=0,cur=rs.map(()=>0),from=cur.slice(),vis=false,timer=null;
+  const set=v=>{on=v;t0=performance.now();from=cur.slice()};
+  const run=()=>{set(true);timer=setTimeout(()=>{set(false);timer=setTimeout(run,n*95+1300)},n*140+4200)};
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!timer)run();if(!vis){clearTimeout(timer);timer=null}},{threshold:.3}).observe(box);
+  const last=rs.map(()=>-1);
+  (function f(now){if(vis&&now-t0<n*140+900){rs.forEach((r,i)=>{const d=(on?i*140:i*95),p=Math.min(1,Math.max(0,(now-t0-d)/750)),e=1-(1-p)**3,tg=on?1:0;cur[i]=from[i]+(tg-from[i])*e;const y=+(440-cur[i]*500).toFixed(1);if(y!==last[i]){last[i]=y;r.setAttribute('y',y)}});
+    const avg=cur.reduce((a,b)=>a+b,0)/n;vs.forEach(v=>v.style.strokeDashoffset=v._L*(1-avg))}requestAnimationFrame(f)})(performance.now())}
+logoReveal($('#logo'));logoReveal($('#logo2'));
+
+
+/* ---------- timeline (like the reference poster) ---------- */
+const TL=[['1894','Gismonda','#8a6b4e','#style'],['1895','Judgement of Paris','#9b4a3a','#gallery'],['1896','Zodiac','#c98a4b','#zodiac'],['1896','The Seasons','#93a67a','#seasons'],['1897','Monaco','#2f6b6b','#monaco'],['1897','Rêverie','#c07a86','#reverie'],['1897','La Trappistine','#b89a5a','#gallery'],['1897','Nestlé','#7f9a95','#gallery'],['c.1900','Seasons Retold','#a7a35a','#seasons2'],['1902','The Moon','#4f5f78','#moon'],['1902','Documents décoratifs','#a24a28','#gallery'],['1907','Zeymer, Vienna','#3d3d3d','#dancer']];
+{const h=TL.map(t=>`<a class="tl" href="${t[3]||'#timeline'}"><b style="background:${t[2]}">${t[0]}</b><span>${t[1]}</span></a>`).join('');$('#timeline').innerHTML=`<div class="tltrk">${h}${h.replace(/<a /g,'<a tabindex="-1" aria-hidden="true" ')}</div>`}
+
+
+/* ---------- curved conveyor belt of Mucha's works ---------- */
+{const W=[['zodiac','Zodiac','#zodiac'],['spring','Spring, 1896','#seasons'],['summer','Summer, 1896','#seasons'],['autumn','Autumn, 1896','#seasons'],['winter','Winter, 1896','#seasons'],
+ ['reverie','Rêverie','#reverie'],['monaco','Monaco · Monte-Carlo','#monaco'],['spring2','Spring, later set','#seasons2'],['summer2','Summer, later set','#seasons2'],['autumn2','Autumn, later set','#seasons2'],['winter2','Winter, later set','#seasons2'],
+ ['moon','The Moon','#moon'],['gismonda','Gismonda','#style'],['trappistine','La Trappistine','#gallery'],['nestle','Nestlé’s Food for Infants','#gallery'],['paris','The Judgement of Paris','#gallery'],['docdeco','Documents décoratifs','#gallery'],['pattern','Documents décoratifs, lily plate','#style']];
+ const belt=$('#belt'),trk=$('#trk');
+ const html=W.map(w=>`<a href="${w[2]}" aria-label="${w[1]}"><img src="img/${w[0]}.jpg" alt="" loading="lazy" decoding="async"></a>`).join('');
+ trk.innerHTML=html+html;const cards=[...trk.children];let x=0,on=true,hover=false,lt=0;
+ const tl=$('#timeline'),tt=tl.querySelector('.tltrk'),tls=[...tt.children];let tx=0;
+ [belt,tl].forEach(el=>{el.addEventListener('pointerenter',()=>hover=true);el.addEventListener('pointerleave',()=>hover=false)});tl.addEventListener('focusin',()=>hover=true);tl.addEventListener('focusout',()=>hover=false);
+ belt.addEventListener('focusin',()=>hover=true);belt.addEventListener('focusout',()=>hover=false);
+ new IntersectionObserver(e=>on=e[0].isIntersecting).observe(belt);
+ let bw=0,cw=0,tw=0,half=0,tlx=[];const meas=()=>{bw=belt.clientWidth;cw=cards[0].offsetWidth;tw=tl.clientWidth;half=tt.scrollWidth/2;tlx=tls.map(c=>c.offsetLeft+c.offsetWidth/2)};meas();addEventListener('resize',meas);addEventListener('load',meas);document.fonts&&document.fonts.ready.then(meas);
+ (function step(t){const dt=Math.min(.05,(t-(lt||t))/1000);lt=t;
+  if(on&&!window.__introOn){if(!cw)meas();const gap=cw*.16,pitch=cw+gap,total=pitch*W.length;
+   const v=dt*(hover?8:38);x-=v;if(x<-total)x+=total;
+   tx-=v;if(half&&tx<-half)tx+=half;tt.style.transform=`translateX(${tx.toFixed(1)}px)`;tls.forEach((c,i)=>{const cx=tlx[i]+tx-tw/2,n=Math.max(-1.3,Math.min(1.3,cx/(tw/2))),a=Math.abs(n);c.style.transform=`translateZ(${(-60+a*a*90).toFixed(1)}px) rotateY(${(-n*30).toFixed(2)}deg) scale(${(0.9+a*0.22).toFixed(3)})`});
+   cards.forEach((c,i)=>{let px=x+i*pitch;if(px<-pitch*1.5)px+=total*2;const cx=px+cw/2-bw/2,n=Math.max(-1.3,Math.min(1.3,cx/(bw/2)));
+     const a=Math.abs(n);c.style.transform=`translateX(${px}px) translateZ(${(-60+a*a*90).toFixed(1)}px) rotateY(${(-n*30).toFixed(2)}deg) scale(${(0.9+a*0.22).toFixed(3)})`})}
+  requestAnimationFrame(step)})(performance.now())}
+
+
+/* ---------- style traits ---------- */
+const lily='<svg viewBox="0 0 40 40"><path d="M20 38V18M20 22c-8-2-12-9-12-16 7 2 11 8 12 16zM20 22c8-2 12-9 12-16-7 2-11 8-12 16zM20 16c-4-5-4-11 0-15 4 4 4 10 0 15z" fill="#e2c88f" stroke="#a24a28" stroke-width="1.6"/></svg>';
+const TR=[['The whiplash line','Hair, drapery and stems share one restless, curling contour that pulls the eye around the whole sheet.'],['The halo','A circle, arch or mosaic disc behind the head turns a model into something close to an icon.'],['Flat colour, firm outline','Learned partly from Japanese prints: clear outlines filled with soft, flat tints that lithography could print well.'],['Nature as ornament','Lilies, poppies, ivy and chrysanthemums are drawn as patterns — and in 1902 he published them as a book for craftsmen.']];
+$('#traits').innerHTML=TR.map(t=>`<div class="trait">${lily}<h4>${t[0]}</h4><p>${t[1]}</p></div>`).join('');
+
+/* ---------- season data ---------- */
+const PAL={spring:["#c0cf91","#f2e7d3","#dad4ad","#98a77d","#837559","#5a482f","#d5b061"],summer:["#e6bf91","#f1e6cd","#a5c0b8","#8f8166","#c99e77","#5d3f2a","#8f563d"],autumn:["#b39b85","#d1b28b","#ebd2a2","#977c79","#faead7","#8f6c4a","#784433"],winter:["#f0e5d0","#d0d3be","#e5c4a5","#aacea8","#b9a988","#95956d","#796b43"]};
+const S={
+spring:{name:'SPRING',fr:'Le Printemps',sub:'A girl in a white shift stands in a grove of blossom, playing a lyre she has made from a bent branch strung with her own golden hair.',
+ nodes:[['Blossom wreath',.56,.16,'White blossom crowns her head and fills the trees behind — the oldest sign of renewal and youth.'],['A lyre of hair',.27,.33,'Her instrument is a branch bent into a lyre, strung with her own hair. Woman and nature literally become one object.'],['The listening bird',.36,.36,'A small bird settles beside the strings, drawn in by the music — spring as the season of song and courtship.'],['Hair as ornament',.24,.62,'The long golden hair streams out like a ribbon behind her, doing the work of a decorative border.'],['Flowering sprays',.78,.6,'Pink blossom sprays reach in from the edge, their stems curling in the same rhythm as her hair.'],['Fresh greens',.5,.86,'Lime, sage and pale lilac: the coolest, lightest palette of the four, like new leaves in morning light.']]},
+summer:{name:'SUMMER',fr:'L’Été',sub:'Crowned with red poppies, a dark-haired woman rests on a mossy bank and dips her feet into still water as the afternoon haze turns gold.',
+ nodes:[['Poppy crown',.6,.1,'Scarlet poppies — flowers of ripe fields, heat and drowsiness — give the panel its single loudest colour.'],['Resting head',.62,.2,'She leans her cheek on her arms, eyes half lowered: summer as languor, the pause at the height of the year.'],['Vine tendrils',.86,.3,'A grapevine loops across the sky. Its tendrils repeat the curls of her hair, one line answering another.'],['Golden haze',.8,.55,'The sky melts from blue to apricot. Soft gradients printed from several stones create the feeling of heat.'],['Sculpted drapery',.42,.48,'Her thin dress falls in heavy, stone-like folds that anchor the figure to the bank.'],['Feet in the water',.74,.84,'Bare feet break the surface of the pool — the cool counterweight to the poppies above.']]},
+autumn:{name:'AUTUMN',fr:'L’Automne',sub:'A red-haired woman in a pale robe sits among grapes and turning vine leaves, chrysanthemums in her hair and a small cup held out in her hand.',
+ nodes:[['Chrysanthemum crown',.62,.12,'Chrysanthemums bloom as other flowers die, so they crown the harvest season. Mucha draws them as silver-blue spikes.'],['The offered cup',.58,.36,'She holds out a shallow cup — a sign of the grape harvest and the new wine.'],['Ripe grapes',.11,.6,'Heavy purple bunches hang at the left edge, the fruit of the season placed right at the viewer’s hand.'],['Turning leaves',.24,.74,'Vine leaves in rose, ochre and rust drift and gather around her feet.'],['Copper hair',.78,.42,'Her red hair pours down her back, its colour echoing the leaves around her.'],['Violet shadows',.62,.82,'Shadows are lilac and violet, not grey — a painterly trick that makes the warm golds glow.']]},
+winter:{name:'WINTER',fr:'L’Hiver',sub:'Wrapped head to foot in a long green cloak, a young woman shelters among snowy branches and breathes warmth into a small bird held to her face.',
+ nodes:[['The hooded face',.66,.21,'Only her face shows inside the hood, her gaze turned sideways and watchful.'],['A bird kept warm',.76,.34,'She cups a tiny bird and warms it with her breath — the tenderest gesture of the whole series.'],['The cloak',.45,.55,'The long mint-green mantle wraps her into one simple shape, like a column of ice.'],['Snow on branches',.58,.58,'Snow sits on the bare branches as soft white pads, drawn with the same outline as everything else.'],['Rose-grey sky',.82,.14,'A pale pink and grey sky: the low light of a short winter day, cold but not harsh.'],['Bare tracery',.25,.2,'Leafless branches twist through the background like ironwork — pure ornament made from a bare tree.']]}
+};
+const ORDER=['spring','summer','autumn','winter'],ORDER2=['spring2','summer2','autumn2','winter2'];
+const KIND=k=>k.replace('2','');
+Object.assign(PAL,{"spring2": ["#dad7d8", "#d7a76a", "#bf7942", "#625e35", "#c6ca98", "#77a666", "#39311b"], "summer2": ["#f2d39f", "#e29c7b", "#ab7c61", "#e5e6d9", "#afb4ab", "#726152", "#303339"], "autumn2": ["#d3d3d5", "#8d7f65", "#705c48", "#d6c7a9", "#47392a", "#ada18e", "#d0af7b"], "winter2": ["#cecdb6", "#d9dbdb", "#b2a690", "#40302a", "#6c594d", "#9f7b61", "#7e8287"]});
+Object.assign(S,{
+spring2:{name:'SPRING',fr:'Le Printemps',sub:'A golden-haired woman in a sea-green gown walks through the last of the snow, her arms full of gladioli and stocks, as the first flowers push up through the cold.',
+ nodes:[['Spring bouquet',.34,.31,'An armful of red gladioli and pink stocks: the first cut flowers of the year, carried like a gift.'],['Yellow daisies',.4,.18,'Bright daisies rise above her shoulder, the sharpest yellow in the panel.'],['Golden hair',.46,.1,'Her hair is piled high and lit gold, small flowers tucked into it like a crown.'],['Late snow',.25,.78,'Snow still sits on the shoots at her feet — spring arrives before winter has quite gone.'],['The sea-green gown',.56,.62,'Long folds of green silk pour to the ground and swirl around her feet like new growth.'],['Ochre ground',.75,.5,'Behind her, a warm ochre field painted with soft ripples, like sun on earth.']]},
+summer2:{name:'SUMMER',fr:'L’Été',sub:'Seen from behind in a rose-pink dress, a woman looks back over her shoulder as she carries two great bunches of flowers through a field of ripe grain.',
+ nodes:[['Over the shoulder',.5,.13,'She looks back at us, half turned away — a pose that invites the viewer into the scene.'],['Anemones',.28,.32,'Red, white and blue anemones and pale clusters fill her arms: the full bloom of summer.'],['Summer sky',.25,.12,'Warm clouds drift across a sky of cream and apricot, framed by an arched border.'],['Ripe grain',.22,.6,'Tall oats and wheat bend around her — the harvest is ready.'],['Poppies and cornflowers',.49,.86,'Red poppies and blue cornflowers grow among the grain, the wild flowers of summer fields.'],['Rose drapery',.55,.55,'Her pink dress falls in heavy folds that echo the swaying stems around her.']]},
+autumn2:{name:'AUTUMN',fr:'L’Automne',sub:'Crowned with copper chrysanthemums and wearing a richly embroidered robe, a woman offers a dish of fruit before a glittering mosaic halo.',
+ nodes:[['Chrysanthemum crown',.4,.12,'Copper and rust chrysanthemums frame her face — the flower that blooms as the year fades.'],['The mosaic halo',.3,.08,'Behind her head, a ring of tiny tiles like a Byzantine mosaic turns her into an icon of the harvest.'],['A dish of fruit',.25,.36,'She holds out a platter of golden fruit, the gift of the season.'],['Embroidered robe',.52,.6,'A long band of folk-style embroidery runs down her gown, a hint of Mucha’s Czech roots.'],['Fringed shawl',.62,.66,'Heavy fringed textiles in plum and rust add the weight and warmth of autumn.'],['Eye-shaped ornaments',.19,.5,'Two green eye-like ornaments glint on the dark seat beside her.']]},
+winter2:{name:'WINTER',fr:'L’Hiver',sub:'Wrapped head to foot in a pale shawl, a young woman stands still among snow-heavy bushes and dark trees, glancing sideways into the cold.',
+ nodes:[['The hooded glance',.52,.17,'Only her face shows, turned aside, with a watchful, chilly expression.'],['Snowy branches',.3,.12,'Snow lies in thick, soft pads on the branches above her, drawn with firm outlines.'],['The pale shawl',.6,.45,'A cream-grey wrap folds around her whole body, almost the colour of the snow itself.'],['Winter star',.73,.15,'A small blue star hangs among the branches — a reminder of long winter nights.'],['Dark trees',.11,.35,'Brown trunks behind her give the scene depth and make the white snow stand out.'],['Snow-capped shrubs',.28,.73,'Round bushes carry caps of snow at her feet, repeating like a pattern.']]}
+});
+
+
+/* ---------- particle sprites ---------- */
+function spr(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
+const flake=spr(32,32,(g,w)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.45,'rgba(252,253,255,.98)');r.addColorStop(.62,'rgba(150,168,192,.55)');r.addColorStop(1,'rgba(150,168,192,0)');g.fillStyle=r;g.fillRect(0,0,32,32)});
+const mote=spr(32,32,(g)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,250,225,1)');r.addColorStop(.3,'rgba(255,220,140,.9)');r.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=r;g.fillRect(0,0,32,32)});
+const PETALC=['#fbf3ee','#eeb9c0','#e39fae','#c9a9d6','#f3d7db','#f7c6cc'];
+const petals=PETALC.map(c=>spr(40,28,g=>{g.translate(4,14);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(8,-12,28,-12,34,-2);g.quadraticCurveTo(30,0,34,2);g.bezierCurveTo(28,12,8,12,0,0);g.fillStyle=c;g.fill();const lg=g.createLinearGradient(0,0,34,0);lg.addColorStop(0,'rgba(200,150,150,.35)');lg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lg;g.fill();g.strokeStyle='rgba(110,80,60,.85)';g.lineWidth=1.6;g.stroke()}));
+const LEAFC=['#b65a33','#cf9445','#d49d94','#8d5f7d','#9a8f4e','#a8472e','#e0b36a'];
+function leafPath(g){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-4,-6,-14,-6,-16,-14);g.bezierCurveTo(-9,-13,-6,-18,-8,-26);g.bezierCurveTo(-2,-22,0,-26,0,-32);g.bezierCurveTo(0,-26,2,-22,8,-26);g.bezierCurveTo(6,-18,9,-13,16,-14);g.bezierCurveTo(14,-6,4,-6,0,0);g.closePath()}
+const leaves=LEAFC.map(c=>spr(40,42,g=>{g.translate(20,37);leafPath(g);g.fillStyle=c;g.fill();g.strokeStyle='rgba(60,38,20,.9)';g.lineWidth=1.6;g.stroke();g.strokeStyle='rgba(70,45,25,.45)';g.lineWidth=.8;g.beginPath();g.moveTo(0,4);g.lineTo(0,-28);g.moveTo(0,-10);g.lineTo(-10,-16);g.moveTo(0,-10);g.lineTo(10,-16);g.moveTo(0,-18);g.lineTo(-5,-23);g.moveTo(0,-18);g.lineTo(5,-23);g.stroke()}));
+
+class Particles{
+  constructor(kind,big){this.kind=kind;this.big=big;this.p=[];this.w=0;this.h=0;this.t=0}
+  resize(w,h){this.w=w;this.h=h;const a=w*h,k=this.kind,s=this.s=this.big?Math.max(1,Math.min(w,h)/700):w/300;
+    const n=Math.round(k==='winter'?a/(this.big?2400:1300):k==='spring'?a/(this.big?11000:4200):k==='autumn'?a/(this.big?16000:6000):a/(this.big?13000:5500));
+    this.p=[];for(let i=0;i<n;i++)this.p.push(this.make(true))}
+  make(init){const s=this.s,w=this.w,h=this.h,k=this.kind,z=R(.45,1);
+    const o={x:R(-.1,1.1)*w,y:init?R(0,h):R(-.15,-.02)*h,z,ph:R(0,TAU),rot:R(0,TAU)};
+    if(k==='winter'){o.r=R(1.4,3.2)*s*z*(this.big?1.4:1);o.vy=R(14,32)*s*(.5+z);o.sw=R(6,16)*s;o.a=R(.65,.92)}
+    else if(k==='spring'){o.r=R(7,11)*s*z;o.vy=R(14,28)*s;o.vx=R(6,18)*s;o.sw=R(8,18)*s;o.vr=R(-1.5,1.5);o.fl=R(1.5,4);o.img=petals[i8(petals.length)];o.a=R(.7,.95)}
+    else if(k==='autumn'){o.r=R(11,17)*s*z;o.vy=R(20,38)*s;o.vx=R(-8,12)*s;o.sw=R(14,30)*s;o.vr=R(-1.2,1.2);o.fl=R(.8,2.2);o.img=leaves[i8(leaves.length)];o.a=R(.8,1)}
+    else{o.r=R(1.3,2.8)*s;o.vy=-R(4,11)*s;o.vx=R(-4,4)*s;o.sw=R(4,10)*s;o.a=R(.5,.85);o.y=init?R(0,h):h*R(1,1.1)}
+    return o}
+  step(dt){this.t+=dt;const h=this.h,w=this.w;for(let i=0;i<this.p.length;i++){const o=this.p[i];o.ph+=dt;
+    o.y+=o.vy*dt;o.x+=((o.vx||0)+Math.cos(o.ph*.9)*o.sw*.6)*dt;if(o.vr)o.rot+=o.vr*dt;
+    if((this.kind==='summer'&&o.y<-10)||o.y>h+20||o.x<-60||o.x>w+60)this.p[i]=this.make(false)}}
+  draw(g){const k=this.kind,w=this.w,h=this.h;
+    if(k==='summer'){this.rays(g);g.save();g.globalCompositeOperation='lighter';for(const o of this.p){const tw=.5+.5*Math.sin(o.ph*2.3);g.globalAlpha=o.a*(.35+.65*tw);g.drawImage(mote,o.x-o.r*3,o.y-o.r*3,o.r*6,o.r*6)}g.restore();return}
+    g.save();for(const o of this.p){g.globalAlpha=o.a;
+      if(k==='winter'){g.drawImage(flake,o.x-o.r*2.2,o.y-o.r*2.2,o.r*4.4,o.r*4.4)}
+      else{g.setTransform(1,0,0,1,0,0);g.translate(o.x,o.y);g.rotate(o.rot);g.scale(1,Math.cos(o.ph*o.fl)*.9+.1*Math.sign(Math.cos(o.ph*o.fl)||1));const sz=o.r*2;g.drawImage(o.img,-sz/2,-sz*.35,sz,sz*.7*(k==='autumn'?1.5:1))}
+    }g.restore()}
+  rays(g){const w=this.w,h=this.h,t=this.t,ox=w*1.08,oy=-h*.08,L=Math.hypot(w,h)*1.25;g.save();g.globalCompositeOperation='lighter';
+    for(let i=0;i<6;i++){const base=Math.PI*.62+i*.085+Math.sin(t*.13+i)*.02,wd=.028+.016*Math.sin(i*1.7),br=.45+.55*Math.sin(t*.45+i*1.9);
+      const gr=g.createLinearGradient(ox,oy,ox+Math.cos(base)*L,oy+Math.sin(base)*L);gr.addColorStop(0,`rgba(255,214,140,${.36*br})`);gr.addColorStop(.5,`rgba(255,200,130,${.13*br})`);gr.addColorStop(1,'rgba(255,210,160,0)');
+      g.fillStyle=gr;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+Math.cos(base-wd)*L,oy+Math.sin(base-wd)*L);g.lineTo(ox+Math.cos(base+wd)*L,oy+Math.sin(base+wd)*L);g.closePath();g.fill()}
+    const gl=g.createRadialGradient(ox-w*.1,oy+h*.06,0,ox-w*.1,oy+h*.06,w*.9);gl.addColorStop(0,`rgba(255,220,150,${.24+.06*Math.sin(t*.4)})`);gl.addColorStop(1,'rgba(255,230,180,0)');g.fillStyle=gl;g.fillRect(0,0,w,h);g.restore()}
+}
+function i8(n){return Math.floor(Math.random()*n)}
+
+/* ---------- blinking eyelids ---------- */
+class Blink{
+  constructor(eyes,closed){this.eyes=eyes;this.closed=closed;this.next=R(1,3);this.t=-1;this.dbl=false}
+  step(dt){this.next-=dt;if(this.t<0&&this.next<=0){this.t=0;this.dbl=Math.random()<.25}if(this.t>=0){this.t+=dt;const d=this.dbl?.62:.3;if(this.t>d){this.t=-1;this.next=R(2.2,5.5)}}}
+  amount(){if(this.t<0)return 0;const d=.3,tt=this.t%d;return Math.sin(Math.PI*Math.min(1,tt/d))}
+  draw(g,W){const p=this.amount();if(p<.02)return;
+    for(const e of this.eyes){const x=e.x*W,y=e.y*W,rx=e.rx*W*1.18,ry=e.ry*W*1.35;g.save();g.translate(x,y);g.rotate(e.a);
+      g.beginPath();g.ellipse(0,0,rx,ry,0,0,TAU);g.clip();
+      const q=this.closed?(.35+.4*p):p, ey=-ry+q*ry*1.75, sag=ry*.55*q;
+      const [r,gg,b]=e.skin, gr=g.createLinearGradient(0,-ry,0,ey);gr.addColorStop(0,`rgb(${r},${gg},${b})`);gr.addColorStop(1,`rgb(${r*.9|0},${gg*.84|0},${b*.82|0})`);
+      g.fillStyle=gr;g.beginPath();g.moveTo(-rx*1.2,-ry*1.3);g.lineTo(rx*1.2,-ry*1.3);g.lineTo(rx*1.2,ey-sag*.3);g.quadraticCurveTo(0,ey+sag,-rx*1.2,ey-sag*.3);g.closePath();g.fill();
+      g.strokeStyle=`rgba(${e.lash[0]},${e.lash[1]},${e.lash[2]},.9)`;g.lineWidth=Math.max(1,ry*.22);g.lineCap='round';g.beginPath();g.moveTo(-rx*.95,ey-sag*.25);g.quadraticCurveTo(0,ey+sag,rx*.95,ey-sag*.25);g.stroke();g.restore()}}
+}
+
+/* ---------- season scene (painting + weather + blink) ---------- */
+const IMG={};function img(n){if(!IMG[n]){IMG[n]=new Image();IMG[n].src='img/'+n+'.jpg'}return IMG[n]}
+class SeasonScene{
+  constructor(canvas,season){this.c=canvas;this.g=canvas.getContext('2d');this.s=season;this.im=img(season);this.pt=new Particles(KIND(season),false);this.bl=new Blink(EYES[season],season==='autumn');this.resize()}
+  resize(){const r=this.c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);this.W=Math.max(1,r.width*d|0);this.H=Math.max(1,r.height*d|0);this.c.width=this.W;this.c.height=this.H;this.pt.resize(this.W,this.H)}
+  frame(dt){if(!this.im.complete||!this.im.naturalWidth)return;const g=this.g,W=this.W,H=this.H;this.pt.step(dt);this.bl.step(dt);
+    const ar=this.im.naturalHeight/this.im.naturalWidth,ih=W*ar;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.drawImage(this.im,0,(H-ih)/2,W,ih);
+    g.save();g.translate(0,(H-ih)/2);this.bl.draw(g,W);g.restore();this.pt.draw(g);g.setTransform(1,0,0,1,0,0)}
+}
+
+/* ---------- Zodiac: rotating wheel + swaying hair (WebGL), blink + sparkle overlay ---------- */
+class ZodiacScene{
+  constructor(){this.c=$('#zgl');this.o=$('#zov');this.og=this.o.getContext('2d');this.t=0;this.bl=new Blink(EYES.zodiac,false);
+    this.sp=SPARK.map(p=>({x:p[0],y:p[1],ph:R(0,TAU),f:R(.5,1.1),s:R(.7,1.3)}));this.ok=false;this.init()}
+  init(){const gl=this.c.getContext('webgl',{premultipliedAlpha:false,alpha:true});if(!gl)return;this.gl=gl;
+    const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+    const fs=`precision highp float;varying vec2 uv;uniform sampler2D B,Rg,M;uniform float t,rot;
+    void main(){vec2 P=uv*vec2(2046.,2717.);vec4 m=texture2D(M,uv);float w=m.g;
+      vec2 off=vec2(sin(t*.7+P.y*.004)*.35,sin(t*1.05+P.x*.0045+P.y*.0015))*w*vec2(7./2046.,9./2717.);
+      vec3 col=texture2D(B,uv+off).rgb;
+      vec2 d=P-vec2(1024.,1040.);float r=length(d);
+      if(m.r>.004&&r>444.&&r<748.){float a=degrees(atan(d.y,d.x));float u=fract((a+180.-rot)/360.);vec3 rc=texture2D(Rg,vec2(u,(748.-r)/304.)).rgb;col=mix(col,rc,m.r);}
+      gl_FragColor=vec4(col,1.);}`;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);this.pr=pr;
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    this.ut=gl.getUniformLocation(pr,'t');this.ur=gl.getUniformLocation(pr,'rot');let left=3;
+    const tex=(src,unit,name)=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im)}catch(e){return}gl.uniform1i(gl.getUniformLocation(pr,name),unit);if(--left===0){this.ok=true;$('#zimg').style.visibility='hidden'}};im.src=src};
+    const Z=window.ZDATA||{};tex(Z.base||'img/zodiac.jpg',0,'B');tex(Z.ring,1,'Rg');tex(Z.mask,2,'M')}
+  resize(){const r=this.c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);for(const c of [this.c,this.o]){c.width=Math.max(1,r.width*d|0);c.height=Math.max(1,r.height*d|0)}if(this.gl)this.gl.viewport(0,0,this.c.width,this.c.height)}
+  frame(dt){this.t+=dt;this.bl.step(dt);
+    if(this.ok){const gl=this.gl;gl.uniform1f(this.ut,this.t);gl.uniform1f(this.ur,(this.t*4)%360);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+    const g=this.og,W=this.o.width,H=this.o.height;g.clearRect(0,0,W,H);this.bl.draw(g,W);
+    g.save();g.globalCompositeOperation='lighter';for(const s of this.sp){const v=Math.max(0,Math.sin(this.t*s.f*1.6+s.ph));const k=v**10;if(k<.02)continue;
+      const x=s.x*W,y=s.y*W,L=W*.022*s.s*(.6+.4*k);g.globalAlpha=k;
+      const rg=g.createRadialGradient(x,y,0,x,y,L*.45);rg.addColorStop(0,'rgba(255,250,228,.95)');rg.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=rg;g.beginPath();g.arc(x,y,L*.45,0,TAU);g.fill();
+      g.fillStyle='rgba(255,246,220,.9)';g.save();g.translate(x,y);g.rotate(.2*Math.sin(this.t+s.ph));for(let j=0;j<2;j++){g.rotate(j?Math.PI/2:0);g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-L*.07,L,0);g.quadraticCurveTo(0,L*.07,-L,0);g.fill()}g.restore()}
+    g.restore()}
+}
+
+
+/* ---------- ring scenes (Rêverie, Monaco), star robe (The Moon), drifting ornaments (Dancer) ---------- */
+function pic(src){const i=new Image();i.src=src;return i}
+class Canvased{
+  constructor(el,src){this.c=el.querySelector('canvas');this.g=this.c.getContext('2d');this.im=pic(src);this.t=0}
+  resize(){const r=this.c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);this.W=Math.max(1,r.width*d|0);this.H=Math.max(1,r.height*d|0);this.c.width=this.W;this.c.height=this.H;if(this.lay){this.lay.width=this.W;this.lay.height=this.H}}
+  ready(){return this.im.complete&&this.im.naturalWidth&&this.W}
+  base(){this.g.setTransform(1,0,0,1,0,0);this.g.globalAlpha=1;this.g.globalCompositeOperation='source-over';this.g.drawImage(this.im,0,0,this.W,this.H)}
+}
+class RingScene extends Canvased{
+  /* rings are drawn under a copy of the painting with transparent holes where the ring shows,
+     and only inside each ring's bounding box — no full-size offscreen compositing per frame */
+  constructor(el,key,rings,eyes){super(el,'img/'+key+'.jpg');this.top=pic('img/'+key+'-top.webp');
+    this.rings=rings.map(r=>Object.assign({},RINGS[r.k],{ring:pic('img/'+r.k+'-ring.webp'),sp:r.sp}));this.bl=eyes?new Blink(eyes,false):null;this.full=true;this.resize()}
+  resize(){super.resize();this.full=true}
+  frame(dt){if(!this.ready()||!this.top.complete||!this.top.naturalWidth)return;this.t+=dt;const W=this.W,H=this.H,g=this.g,nw=this.im.naturalWidth;
+    g.setTransform(1,0,0,1,0,0);
+    if(this.full){g.drawImage(this.im,0,0,W,H);g.drawImage(this.top,0,0,W,H);this.full=false}
+    for(const r of this.rings){if(!r.ring.complete||!r.ring.naturalWidth)continue;
+      const rad=r.R/nw*W,cx=r.cx*W,cy=r.cy*W,ry=rad*r.b/r.a,x0=Math.max(0,cx-rad-2|0),y0=Math.max(0,cy-ry-2|0),x1=Math.min(W,cx+rad+3|0),y1=Math.min(H,cy+ry+3|0);
+      g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();
+      g.drawImage(this.im,0,0,W,H);
+      g.translate(cx,cy);g.scale(1,r.b/r.a);g.rotate(this.t*r.sp);g.drawImage(r.ring,-rad,-rad,rad*2,rad*2);g.setTransform(1,0,0,1,0,0);
+      g.drawImage(this.top,0,0,W,H);g.restore()}
+    if(this.bl){this.bl.step(dt);this.bl.draw(g,W)}}
+}
+class StarScene extends Canvased{
+  constructor(el){super(el,'img/moon.jpg');this.st=MOONPTS.map(p=>({x:p[0],y:p[1],r:p[2]/2+2.5,v:(Math.random()<.5?-1:1)*R(.35,1.1),ph:R(0,TAU),tw:R(.4,1)}));this.resize()}
+  frame(dt){if(!this.ready())return;this.t+=dt;this.base();const g=this.g,k=this.W/this.im.naturalWidth,im=this.im;
+    for(const s of this.st){const x=s.x*k,y=s.y*k,r=s.r*k;
+      g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();g.translate(x,y);g.rotate(this.t*s.v+s.ph);
+      g.drawImage(im,s.x-s.r,s.y-s.r,s.r*2,s.r*2,-r,-r,r*2,r*2);g.restore();
+      const tw=Math.max(0,Math.sin(this.t*s.tw*1.3+s.ph))**12;
+      if(tw>.05){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=tw*.55;g.drawImage(flake,x-r*1.5,y-r*1.5,r*3,r*3);g.restore()}}}
+}
+class DancerScene extends Canvased{
+  constructor(el){super(el,'img/dancer.jpg');
+    this.sp=DSPR.map((d,i)=>{const hx=d.x*1200,hy=d.y*1200;return{im:pic(`img/dsp/r${i}.webp`),d,hx,hy,u0:this.proj(hx,hy),dir:i%3===0?-1:1,sp:R(.011,.024),f1:R(.5,1.1),f2:R(1.3,2.4),a1:R(10,26),a2:R(4,10),ph:R(0,TAU),rot:0,vr:R(-.5,.5)}});this.resize()}
+  path(u){/* rounded loop through the border band, in 1200-px image units */
+    const x0=78,y0=70,x1=1092,y1=1118,w=x1-x0,h=y1-y0,P=2*(w+h);let d=((u%1)+1)%1*P;
+    if(d<w)return[x0+d,y0,0];d-=w;if(d<h)return[x1,y0+d,Math.PI/2];d-=h;if(d<w)return[x1-d,y1,Math.PI];d-=w;return[x0,y1-d,-Math.PI/2]}
+  proj(x,y){let best=0,bd=1e9;for(let i=0;i<400;i++){const p=this.path(i/400),dd=(p[0]-x)**2+(p[1]-y)**2;if(dd<bd){bd=dd;best=i/400}}return best}
+  frame(dt){if(!this.ready())return;this.t+=dt;this.base();const g=this.g,k=this.W/1200,t=this.t,e=Math.min(1,t/4),ease=e*e*(3-2*e);
+    for(const s of this.sp){if(!s.im.complete||!s.im.naturalWidth)continue;
+      const surge=1+.8*Math.sin(t*s.f1*.6+s.ph)+.4*Math.sin(t*s.f2*.5+s.ph*2);s.u=(s.u===undefined?s.u0:s.u)+s.dir*s.sp*Math.max(.15,surge)*dt*ease;
+      const p=this.path(s.u),nx=Math.cos(p[2]+Math.PI/2),ny=Math.sin(p[2]+Math.PI/2),wob=s.a1*Math.sin(t*s.f1+s.ph)+s.a2*Math.sin(t*s.f2*2.3+s.ph);
+      const tx=p[0]+nx*wob+Math.sin(t*s.f2+s.ph)*s.a2,ty=p[1]+ny*wob+Math.cos(t*s.f1*1.7+s.ph)*s.a2;
+      const x=(s.hx+(tx-s.hx)*ease)*k,y=(s.hy+(ty-s.hy)*ease)*k,w=s.d.w*1200*k,h=s.d.h*1200*k;s.rot+=s.vr*dt*ease;
+      g.save();g.translate(x,y);g.rotate(s.rot);g.drawImage(s.im,-w*s.d.ox,-h*s.d.oy,w,h);g.restore()}}
+}
+const GAL=[['trappistine','La Trappistine','1897 · liqueur poster','An advert for a liqueur made by Trappist monks. The woman stands like a saint in a stained-glass window, a great ornamental disc behind her head, holding the bottle on a tray. Mucha borrows the look of church art to suggest purity and tradition.'],
+['nestle','Nestlé’s Food for Infants','1897 · advertising poster','A calm young mother in classical drapery, a baby beside her and a tin of the product in her hand. The mosaic arch behind her is the same halo device as in Zodiac, used here to make baby food feel trustworthy and serene.'],
+['paris','The Judgement of Paris','1895 · calendar design','An early decorative piece from the year his fame began. The Trojan prince Paris gives the golden apple to the most beautiful goddess, painted more softly and realistically than his later posters, inside a heavy ornamental frame with theatre masks at the foot.'],
+['docdeco','Documents décoratifs','1902 · cover of the pattern book','Mucha gathered his ideas into a book of plates for craftsmen — jewellery, furniture, lettering, wallpaper and the flower studies used to decorate this page. The cover shows his hand-drawn lettering, as curvy as his plants.']];
+$('#gal').innerHTML=GAL.map(g=>`<article class="gcard"><div class="im"><img src="img/${g[0]}.jpg" alt="${g[1]}" loading="lazy"></div><div class="tx"><h4>${g[1]}</h4><div class="yr">${g[2]}</div><p>${g[3]}</p></div></article>`).join('');
+/* every sub-heading in the glyph letters too */
+document.querySelectorAll('.zgrid h3,.trait h4,.gcard h4,.notes b').forEach(el=>{el.dataset.text=el.textContent.trim();el.classList.add('gl','sm');buildHeading(el);hio.observe(el)});
+
+/* ---------- build season panels ---------- */
+$('#panels').innerHTML=ORDER.map(k=>`<button class="panel" data-s="${k}" aria-label="Open ${S[k].fr} details"><div class="pf"><div class="in"><img src="img/${k}.jpg" alt="${S[k].fr}"><canvas></canvas></div></div><span class="plate">${S[k].fr.toUpperCase()}</span><span class="hint">Tap to unfold</span></button>`).join('');
+$('#panels2').innerHTML=ORDER2.map(k=>`<button class="panel sq" data-s="${k}" aria-label="Open ${S[k].fr} (later set) details"><div class="pf"><div class="in" style="aspect-ratio:820/1760"><img src="img/${k}.jpg" alt="${S[k].fr}, later set"><canvas></canvas></div></div><span class="plate">${S[k].fr.toUpperCase()}</span><span class="hint">Tap to unfold</span></button>`).join('');
+
+/* ---------- animation loop with visibility ---------- */
+const scenes=new Set(),vis=new Map();
+const sio=new IntersectionObserver(es=>es.forEach(e=>vis.set(e.target,e.isIntersecting)),{rootMargin:'100px'});
+function addScene(sc,el){scenes.add(sc);sc.el=el;sio.observe(el);vis.set(el,true)}
+const zod=new ZodiacScene();addScene(zod,$('#zgl'));
+const pscenes=[...document.querySelectorAll('.panel')].map(b=>{const sc=new SeasonScene(b.querySelector('canvas'),b.dataset.s);addScene(sc,b);return sc});
+addScene(new RingScene($('#reverie .art'),'reverie',[{k:'reverie',sp:.12}],EYES.reverie),$('#reverie .art'));
+addScene(new RingScene($('#monaco .art'),'monaco',[{k:'mon1',sp:.1},{k:'mon2',sp:-.16}],EYES.monaco),$('#monaco .art'));
+addScene(new StarScene($('#moon .art')),$('#moon .art'));
+addScene(new DancerScene($('#dancer .art')),$('#dancer .art'));
+/* ---------- help guide: flower medallion that turns into the Bosnian Pavilion girl ---------- */
+{const HE=[{"x": 0.4528, "y": 0.4111, "rx": 0.0417, "ry": 0.0194, "a": 0.15, "skin": [201, 176, 169], "lash": [52, 47, 33]}, {"x": 0.6889, "y": 0.4583, "rx": 0.0417, "ry": 0.0194, "a": 0.2, "skin": [201, 176, 169], "lash": [51, 42, 32]}];
+ const wrap=$('#helpw'),btn=$('#helpbtn'),pan=$('#helppan'),log=$('#hlog'),fm=$('#hform'),inp=$('#hin'),cvs=$('#hface');
+ const g=cvs.getContext('2d'),face=pic('img/help-face.jpg'),bl=new Blink(HE,false);let open=false,lt=0;
+ function size(){const d=Math.min(2,devicePixelRatio||1),w=cvs.clientWidth||64;cvs.width=cvs.height=w*d}
+ (function f(t){const dt=Math.min(.05,(t-(lt||t))/1000);lt=t;if(open&&face.complete&&face.naturalWidth){if(cvs.width<2)size();const W=cvs.width;g.drawImage(face,0,0,W,W);bl.step(dt);bl.draw(g,W)}requestAnimationFrame(f)})(performance.now());
+ const A={
+  nav:['Finding your way','The menu under the frieze jumps to every section. The moving belt of paintings and the row of years under the title are links too — hover to slow them, click to jump.','#belt'],
+  zodiac:['The Zodiac','Scroll to the brown band: the wheel of signs turns behind her head, she blinks, her hair sways and her crown glints. The text beside it tells the story of the 1896 calendar.','#zodiac'],
+  seasons:['The Seasons','Each of the four panels has its own weather. Click one: the card spins up, vines grow across the screen and an illustrated guide to that painting unfolds. Press × or Esc to close it.','#seasons'],
+  seasons2:['Seasons Retold','The later set of four, in square frames whose ornaments travel round the edge. They open the same kind of illustrated guide when clicked.','#seasons2'],
+  more:['More artworks','Rêverie’s flower halo turns, Monaco’s two flower wheels spin against each other, the stars on The Moon’s robe rotate, and the ornaments in The Dancer drift around their frame. The Gallery explains four more posters.','#reverie'],
+  mucha:['Who was Mucha?','Alphonse Mucha (1860–1939) was a Czech artist who became famous overnight in Paris in 1895 with his poster for Sarah Bernhardt. His flowing lines, halos and flowers became known as “le style Mucha”.','#style'],
+  nouveau:['What is Art Nouveau?','A style of about 1890–1910 that took its forms from nature: whiplash curves, flowers, long hair and flat, decorative colour — applied to posters, buildings, jewellery and furniture alike.','#style'],
+  cursor:['The hummingbird','Your cursor is the hummingbird from the folder. It sheds autumn leaves as it flies, and every click makes small cream flowers bloom.',null],
+  intro:['The opening','The opening painting is Mucha’s pair of panels, Primrose and Feather (1899). Reload the page to watch it again, or press Skip.',null]};
+ const KW=[['nav',/menu|navig|find|where|jump|belt|timeline|scroll|lost/],['zodiac',/zodiac|wheel|sign|crown/],['seasons2',/retold|later|square|second/],['seasons',/season|spring|summer|autumn|winter|card|pop|vine|click.*paint/],
+  ['more',/r[eê]verie|monaco|moon|star|dancer|zeymer|gallery|nestl|trappist|judg/],['mucha',/mucha|who|artist|life|born|czech/],['nouveau',/nouveau|style|movement|what is/],['cursor',/cursor|bird|humming|leaf|leaves|flower|click/],['intro',/open|intro|start|split|ripple|cowslip|primrose|feather/]];
+ const TOP=[['nav','Getting around'],['seasons','The Seasons'],['zodiac','Zodiac'],['more','Other works'],['mucha','About Mucha'],['nouveau','Art Nouveau'],['cursor','The cursor']];
+ const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function say(html,who){const d=document.createElement('div');d.className='hm '+(who||'her');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight}
+ function answer(k){const a=A[k];say(`<b>${a[0]}</b><br>${a[1]}${a[2]?`<br><a href="${a[2]}" class="hgo">Take me there →</a>`:''}`)}
+ function chips(){say(`<span class="chips">${TOP.map(t=>`<button type="button" data-k="${t[0]}">${t[1]}</button>`).join('')}</span>`)}
+ function toggle(v){open=v??!open;wrap.classList.toggle('on',open);btn.setAttribute('aria-expanded',open);
+  if(open){size();if(!log.children.length){setTimeout(()=>{say('Dobar dan! I’m the girl from Mucha’s menu for the Bosnian Pavilion, 1900. What would you like help with?');chips()},650)}setTimeout(()=>inp.focus({preventScroll:true}),700)}}
+ btn.addEventListener('click',()=>toggle());
+ $('#hclose').addEventListener('click',()=>{toggle(false);btn.focus()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&!D.classList.contains('open')){toggle(false);btn.focus()}});
+ log.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){say(esc(b.textContent),'me');setTimeout(()=>answer(b.dataset.k),350)}
+   const a=e.target.closest('a.hgo');if(a){toggle(false)}});
+ fm.addEventListener('submit',e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value='';say(esc(q),'me');const l=q.toLowerCase();
+   const hit=KW.find(k=>k[1].test(l));setTimeout(()=>{if(hit)answer(hit[0]);else{say('I’m not sure about that one — I only know this website and its paintings. Try one of these:');chips()}},400)});
+}
+
+
+let last=performance.now(),paused=false,detailScene=null,fxp=null,detailFrame=null;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused&&!window.__introOn)for(const sc of scenes)if(vis.get(sc.el))sc.frame(dt);
+  if(detailScene){detailScene.frame(dt);if(detailFrame)detailFrame.frame(dt);if(fxp){fxp.step(dt);fxg.setTransform(1,0,0,1,0,0);fxg.clearRect(0,0,fx.width,fx.height);fxp.draw(fxg)}}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function resizeAll(){for(const sc of scenes)sc.resize();if(detailScene)detailScene.resize();sizeFx()}
+addEventListener('resize',()=>{clearTimeout(resizeAll.t);resizeAll.t=setTimeout(()=>{resizeAll();if(D.classList.contains('open'))drawVines(cur,false)},150)});
+
+/* a frame whose ornaments travel round the painting in a continuous loop */
+const ORN=['<path d="M-9 0C-4-7 4-7 9 0C4 7-4 7-9 0Z" fill="#f7ecd2" stroke="#8a6a3c" stroke-width="1.1"/><path d="M-6 0H6" stroke="#a88a55" stroke-width="1"/>',
+ '<g><circle r="3.8" fill="#c48f73" stroke="#f7ecd2" stroke-width="1.1"/></g>',
+ '<g stroke="#7d6a3e" stroke-width=".9"><path d="M0 0C-3-8-9-9-11-6C-8-3-4-2 0 0Z" fill="#c3cba0"/><path d="M0 0C-3 8-9 9-11 6C-8 3-4 2 0 0Z" fill="#a9b58a"/><circle cx="2" r="2.8" fill="#f2dca0"/></g>'];
+/* a frame whose ornaments travel round the painting — drawn on one small canvas per frame, only while visible */
+const ORNIMG=ORN.map(o=>{const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-12 -12 24 24">${o}</svg>`);return i});
+class FrameScene{
+  constructor(host){this.host=host;this.c=document.createElement('canvas');this.c.className='frm';this.c.setAttribute('aria-hidden','true');host.appendChild(this.c);this.g=this.c.getContext('2d');this.t=R(0,20);this.resize()}
+  resize(){const d=Math.min(2,devicePixelRatio||1);this.w=this.host.clientWidth;this.h=this.host.clientHeight;this.d=d;this.c.width=Math.max(1,this.w*d|0);this.c.height=Math.max(1,this.h*d|0)}
+  pt(u){const m=9,w=this.w-2*m,h=this.h-2*m,P=2*(w+h);let d=((u%P)+P)%P;if(d<w)return[m+d,m,0];d-=w;if(d<h)return[m+w,m+d,Math.PI/2];d-=h;if(d<w)return[m+w-d,m+h,Math.PI];d-=w;return[m,m+h-d,-Math.PI/2]}
+  frame(dt){if(!this.w){this.resize();if(!this.w)return}this.t+=dt;const g=this.g,w=this.w,h=this.h,m=9,P=2*(w+h-4*m),N=Math.max(8,Math.round(P/34));
+    g.setTransform(this.d,0,0,this.d,0,0);g.clearRect(0,0,w,h);
+    g.strokeStyle='#f6ead0';g.globalAlpha=.9;g.lineWidth=1.3;g.strokeRect(2,2,w-4,h-4);g.strokeRect(17,17,w-34,h-34);g.globalAlpha=1;
+    g.lineWidth=1.4;g.strokeStyle='rgba(139,102,58,.55)';g.setLineDash([14,6]);g.lineDashOffset=this.t*P/45;g.strokeRect(m,m,w-2*m,h-2*m);
+    g.lineWidth=3.4;g.lineCap='round';g.strokeStyle='rgba(255,248,228,.75)';g.setLineDash([0,P/50]);g.lineDashOffset=this.t*P/30;g.strokeRect(m,m,w-2*m,h-2*m);g.setLineDash([]);
+    const sp=9;for(let i=0;i<N;i++){const im=ORNIMG[i%3];if(!im.complete)continue;const[x,y,a]=this.pt(i*P/N+this.t*sp);g.save();g.translate(x,y);g.rotate(a);g.drawImage(im,-12,-12,24,24);g.restore()}}
+}
+function movingFrame(host){if(host._fs)return host._fs;const fs=new FrameScene(host);host._fs=fs;return fs}
+document.querySelectorAll('#panels2 .pf').forEach(p=>addScene(movingFrame(p),p));
+Promise.all(ORDER.concat(ORDER2).map(k=>img(k).decode().catch(()=>{}))).then(resizeAll);
+
+/* ---------- detail infographic ---------- */
+const D=$('#detail'),fx=$('#fx'),fxg=fx.getContext('2d');let cur=null,opener=null;
+function sizeFx(){const d=Math.min(1.5,devicePixelRatio||1);fx.width=innerWidth*d|0;fx.height=innerHeight*d|0;if(fxp)fxp.resize(fx.width,fx.height)}
+function medStyle(k,fx_,fy){const D_=104,Z=3.6,iw=D_*Z,ar=img(k).naturalHeight/img(k).naturalWidth||1.9,ih=iw*ar;return`background-image:url(img/${k}.jpg);background-size:${iw}px ${ih}px;background-position:${(D_/2-fx_*iw).toFixed(1)}px ${(D_/2-fy*ih).toFixed(1)}px`}
+function open(k,btn){cur=k;opener=btn;const s=S[k];
+  $('#dtitle').dataset.text=s.name;buildHeading($('#dtitle'));$('#dsub').textContent=s.sub;$('#cplate').textContent=s.fr.toUpperCase();$('#cimg').src=`img/${k}.jpg`;$('#card .in').style.aspectRatio=k.endsWith('2')?'820/1760':'820/1560';{const f=D.querySelector('.cface'),sq=k.endsWith('2');f.classList.toggle('sq',sq);D.querySelector('.cback').style.borderRadius=sq?'3px':'';if(f._fs){f._fs.c.remove();f._fs=null}detailFrame=null;if(sq)requestAnimationFrame(()=>{detailFrame=movingFrame(f)})}$('#cimg').alt=s.fr;
+  const node=n=>`<div class="node"><div class="medrow"><div class="med" style="${medStyle(k,n[1],n[2])}" role="img" aria-label="${n[0]} detail"></div></div><div class="ntext"><h4 class="gl sm" data-text="${n[0]}">${n[0]}</h4><p>${n[3]}</p></div></div>`;
+  $('#coll').innerHTML=s.nodes.slice(0,3).map(node).join('');$('#colr').innerHTML=s.nodes.slice(3).map(node).join('');
+  const pal=PAL[k];
+  $('#tech').innerHTML=`<div><h4>How it was made</h4><ul><li><b>Colour lithography.</b> Each colour was drawn on its own stone and printed in turn by F. Champenois in Paris.</li>${k.endsWith('2')?'<li><b>The frame.</b> In this later set every panel has its own ornamental border, designed as part of the picture.</li>':''}<li><b>Line first.</b> A firm brown contour holds every shape, so the soft tints inside can stay flat and quiet.</li><li><b>Panneau décoratif.</b> Not an advertisement but a picture to hang — tall, narrow, sold as a set of four.</li><li><b>Woman as season.</b> Mood, flowers and weather are carried by one figure and her setting, not by text.</li></ul></div><div><h4>The palette of ${s.fr}</h4><div class="sw">${pal.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="swl">${pal.slice(0,4).map(c=>`<span>${c}</span>`).join('')}</div><p style="margin-top:12px;font-size:15.5px">Colours sampled from the print itself. The same set of tones runs through figure, plants and sky, which is why each panel feels so unified.</p></div>`;
+  D.classList.remove('grown');D.scrollTop=0;D.classList.add('open');paused=true;document.body.style.overflow='hidden';
+  $('#vines').innerHTML='';D.querySelectorAll('.node,.tech').forEach(n=>n.classList.remove('show'));
+  detailScene=new SeasonScene($('#ccan'),k);
+  fxp=new Particles(KIND(k),true);sizeFx();
+  requestAnimationFrame(()=>{detailScene.resize();spin(btn)});
+  setTimeout(()=>$('#close').focus(),50)}
+function spin(btn){const card=$('#cardinner'),a=btn.querySelector('.pf').getBoundingClientRect(),b=card.getBoundingClientRect();
+  const sx=a.width/b.width,dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2);
+  const an=card.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx}) rotateY(0deg)`},{transform:`translate(${dx*.3}px,${dy*.3}px) scale(${(sx+1)/2}) rotateY(400deg)`,offset:.55},{transform:'translate(0,0) scale(1) rotateY(720deg)'}],{duration:1500,easing:'cubic-bezier(.45,.05,.2,1)'});
+  an.onfinish=()=>{setOn($('#dtitle'),true);drawVines(cur,true);D.classList.add('grown');
+    D.querySelectorAll('.node').forEach((n,i)=>setTimeout(()=>{n.classList.add('show');const h=n.querySelector('.gl');buildHeading(h);setTimeout(()=>cycle(h),300)},500+i*260));setTimeout(()=>$('#tech').classList.add('show'),2200)}}
+function close(){D.querySelectorAll('.ntext .gl').forEach(stop);D.classList.remove('open','grown');detailScene=null;fxp=null;paused=false;document.body.style.overflow='';setOn($('#dtitle'),false);if(opener)opener.focus()}
+$('#close').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('open'))close()});
+document.querySelectorAll('.panel').forEach(b=>b.addEventListener('click',()=>open(b.dataset.s,b)));
+
+/* vines: grown in the gutters around the text, behind every text panel */
+const VC={spring:{leaf:'#9fb071',dark:'#4f5f31',fl:'blossom'},summer:{leaf:'#8f9f5c',dark:'#4c5a2c',fl:'poppy'},autumn:{leaf:'#c27a3e',dark:'#5e3f22',fl:'grape'},winter:{leaf:'#a9bfa4',dark:'#5d6352',fl:'snow'}};
+function deco(kind,c,x,y,ang,sz){const r=(ang*180/Math.PI).toFixed(1);
+  if(kind==='leaf')return`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r}) scale(${sz})"><g class="lf"><path d="M0 0C6-9 20-9 26 0 20 9 6 9 0 0Z" fill="${c.leaf}" stroke="${c.dark}" stroke-width="1.2"/><path d="M2 0H22" stroke="${c.dark}" stroke-width=".7" opacity=".6"/></g></g>`;
+  const t=`transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sz})"`;
+  if(kind==='blossom')return`<g ${t}><g class="lf">${[0,72,144,216,288].map(a=>`<ellipse transform="rotate(${a}) translate(0 -7)" rx="5" ry="7.5" fill="${a%144?'#f8eee8':'#f2d4d6'}" stroke="#8a7158" stroke-width=".9"/>`).join('')}<circle r="3.2" fill="#e0b85e" stroke="#8a6a2e" stroke-width=".8"/></g></g>`;
+  if(kind==='poppy')return`<g ${t}><g class="lf">${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 0C-9-4-10-15 0-15 10-15 9-4 0 0Z" fill="${a%180?'#c43a2a':'#d9503a'}" stroke="#6e2a1c" stroke-width=".9"/>`).join('')}<circle r="3.6" fill="#2e2a2a"/></g></g>`;
+  if(kind==='grape')return`<g ${t}><g class="lf">${[[0,0],[-5,-6],[5,-6],[0,-11],[-9,-1],[9,-1],[-4,6],[4,6],[0,12]].map(p=>`<circle cx="${p[0]}" cy="${p[1]+6}" r="4.3" fill="#6d4a6b" stroke="#3b2638" stroke-width=".8"/>`).join('')}<path d="M0-6v-8" stroke="#5e3f22" stroke-width="1.5"/></g></g>`;
+  return`<g ${t}><g class="lf"><path d="M-12 0C-10-7 10-7 12 0Z" fill="#fbfdff" stroke="#b9c4c8" stroke-width=".9"/><path d="M0 0L6 10M0 0L-7 9" stroke="#5d6352" stroke-width="1.3"/></g></g>`}
+function drawVines(k,animate){const svg=$('#vines'),dc=$('#dcontent'),c=VC[KIND(k)];const W=dc.clientWidth,H=dc.scrollHeight;svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const base=dc.getBoundingClientRect(),rel=el=>{const r=el.getBoundingClientRect();return{l:r.left-base.left,t:r.top-base.top,r:r.right-base.left,b:r.bottom-base.top,w:r.width,h:r.height}};
+  const C=rel($('#cardinner')),T=rel(D.querySelector('.dhead')),TE=rel($('#tech'));const paths=[];const narrow=innerWidth<=900;
+  const meds=[...D.querySelectorAll('.med')].map((m,i)=>({...rel(m),side:i<3?-1:1}));
+  if(!narrow)meds.forEach((m,i)=>{const s=m.side,k2=i%3,sx=s<0?C.l+6:C.r-6,sy=C.t+C.h*(.28+.25*k2),ex=s<0?m.r+2:m.l-2,ey=m.t+m.h/2;
+    paths.push({d:`M${sx} ${sy}C${sx+s*70} ${sy+30} ${ex-s*80} ${ey-40} ${ex} ${ey}`,w:3.2,delay:0});
+    const ox=s<0?m.l-4:m.r+4,edge=s<0?14:W-14;if(Math.abs(edge-ox)>60){const mx=(ox+edge)/2;paths.push({d:`M${ox} ${ey}C${mx} ${ey-34} ${mx} ${ey+34} ${edge+s*0} ${ey-6}c${-s*30} -22 ${-s*6} -46 ${-s*18} -28`,w:2.4,delay:.9})}});
+  const gy=T.b+20, ty=TE.t-22;
+  [-1,1].forEach(s=>{const sx=s<0?C.l+C.w*.3:C.r-C.w*.3,sy=C.t+12,edge=s<0?16:W-16;
+    paths.push({d:`M${sx} ${sy}C${sx+s*10} ${gy+10} ${sx+s*90} ${gy} ${sx+s*160} ${gy}S${edge-s*120} ${gy-6} ${edge} ${gy-30}S${edge+s*2} 40 ${edge-s*30} 18`,w:3,delay:.2});
+    const bx=s<0?C.l+C.w*.25:C.r-C.w*.25,by=C.b-10;
+    paths.push({d:`M${bx} ${by}C${bx+s*20} ${ty-20} ${bx+s*120} ${ty} ${bx+s*220} ${ty}S${edge-s*80} ${ty+10} ${edge} ${ty+60}S${edge} ${H-60} ${edge-s*40} ${H-24}`,w:3,delay:.35});
+    paths.push({d:`M${edge} ${gy-30}C${edge+s*4} ${(gy+ty)/2-60} ${edge-s*10} ${(gy+ty)/2+60} ${edge} ${ty+60}`,w:2.4,delay:1.2})});
+  if(narrow)paths.forEach(p=>p.w*=.8);
+  let html='';const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');svg.appendChild(tmp);
+  const items=[];
+  paths.forEach((p,pi)=>{tmp.setAttribute('d',p.d);const L=tmp.getTotalLength(),dur=Math.max(1.1,L/520);p.L=L;p.dur=dur;
+    html+=`<path class="stem" data-i="${pi}" d="${p.d}" stroke="${c.dark}" stroke-width="${p.w}"/><path class="stem" data-i="${pi}" d="${p.d}" stroke="#c9a258" stroke-width="${p.w*.32}" opacity=".8"/>`;
+    for(let s=34,j=0;s<L-8;s+=R(30,44),j++){const a=tmp.getPointAtLength(s),b=tmp.getPointAtLength(Math.min(L,s+1)),ang=Math.atan2(b.y-a.y,b.x-a.x),side=j%2?1:-1;
+      const fl=j%3===2;items.push({h:fl?deco(c.fl,c,a.x,a.y,0,R(.8,1.15)):deco('leaf',c,a.x,a.y,ang+side*R(.6,1.1),R(.55,.9)),t:p.delay+dur*(s/L)})}});
+  tmp.remove();
+  svg.innerHTML=html+items.map((it,i)=>it.h.replace('class="lf"',`class="lf" data-t="${it.t.toFixed(2)}"`)).join('');
+  svg.querySelectorAll('.stem').forEach(el=>{const p=paths[el.dataset.i];el.style.strokeDasharray=p.L;el.style.strokeDashoffset=animate?p.L:0;
+    if(animate){el.getBoundingClientRect();el.style.transition=`stroke-dashoffset ${p.dur}s cubic-bezier(.4,.1,.4,1) ${p.delay}s`;el.style.strokeDashoffset=0}});
+  svg.querySelectorAll('.lf').forEach(el=>{if(!animate){el.classList.add('on');return}setTimeout(()=>el.classList.add('on'),el.dataset.t*1000+60)})}
+
+/* ---------- hummingbird cursor + blooming flowers ---------- */
+const hb=$('#hb'),fine=matchMedia('(pointer:fine)').matches;
+if(fine){hb.style.display='block';
+  // pieces sit at their original positions from the cursor picture (bird box 34..583 x 72..605 px, scaled)
+  const k=92/549,pcs=[['.wb',150,72,223,223],['.bd',140,170,443,435],['.wf',34,119,334,254]];
+  pcs.forEach(([s,x,y,w,h])=>{const e=hb.querySelector(s);Object.assign(e.style,{left:(x-34)*k+'px',top:(y-72)*k+'px',width:w*k+'px',height:h*k+'px'})});
+  const wb=hb.querySelector('.wb'),wf=hb.querySelector('.wf');wb.style.transformOrigin='82% 82%';wf.style.transformOrigin='88% 84%';
+  const tip={x:(576-34)*k,y:(177-72)*k};let mx=innerWidth/2,my=innerHeight/2,bx=mx,by=my,face=1,tt=0;
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY;hb.style.opacity=1}},{passive:true});
+  document.addEventListener('mouseleave',()=>hb.style.opacity=0);
+  (function mv(){tt+=.016;const nx=bx+(mx-bx)*.35,ny=by+(my-by)*.35;if(Math.abs(nx-bx)>1.2)face=nx<bx?-1:1;bx=nx;by=ny;
+    const bob=Math.sin(tt*6)*1.6;hb.querySelector('.flip').style.transform=`scaleX(${face})`;
+    hb.style.transform=`translate(${bx-(face>0?tip.x:92-tip.x)}px,${by-tip.y+bob}px)`;requestAnimationFrame(mv)})();
+  /* a soft, fading trail of autumn leaves and small Mucha motifs behind the bird */
+  const tc=document.createElement('canvas');tc.setAttribute('aria-hidden','true');tc.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9997';document.body.appendChild(tc);
+  const tg=tc.getContext('2d');let dpr=1;const tsz=()=>{dpr=Math.min(2,devicePixelRatio||1);tc.width=innerWidth*dpr;tc.height=innerHeight*dpr};tsz();addEventListener('resize',tsz);
+  const fl=pic('img/flower.png');
+  const swirl=spr(40,40,g=>{g.strokeStyle='rgba(120,95,55,.9)';g.lineWidth=2.2;g.lineCap='round';g.beginPath();for(let t=0;t<11;t+=.1){const r=2+t*1.45,x=20+Math.cos(t)*r,y=20+Math.sin(t)*r;t?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.fillStyle='#c48f73';g.beginPath();g.arc(20,20,2.2,0,TAU);g.fill()});
+  const bloom5=spr(40,40,g=>{g.translate(20,20);for(let i=0;i<5;i++){g.rotate(TAU/5);g.beginPath();g.ellipse(0,-8,5,8,0,0,TAU);g.fillStyle=i%2?'#f6ead8':'#efd2cf';g.fill();g.strokeStyle='rgba(120,90,60,.7)';g.lineWidth=1;g.stroke()}g.beginPath();g.arc(0,0,3.2,0,TAU);g.fillStyle='#d9b25c';g.fill()});
+  const trail=[];let lx=0,ly=0,lt=0;
+  (function tr(now){const dt=Math.min(.05,(now-(lt||now))/1000);lt=now;
+    const cx=bx-face*30,cy=by+18,dist=Math.hypot(cx-lx,cy-ly);if(hb.style.opacity!=='0'&&dist>18){const n=3+i8(3)+(dist>60?2:0);lx=cx;ly=cy;
+      for(let j=0;j<n;j++){const r=Math.random(),ang=R(0,TAU),rad=R(4,24);
+      trail.push({x:cx+Math.cos(ang)*rad,y:cy+Math.sin(ang)*rad,vx:Math.cos(ang)*R(8,26)+R(-8,8),vy:R(10,30)+Math.sin(ang)*8,rot:R(0,TAU),vr:R(-2.4,2.4),ph:R(0,TAU),s:R(14,25),life:0,max:R(1.6,2.5),
+        im:leaves[i8(leaves.length)],leaf:true})}}
+    if(trail.length>160)trail.splice(0,trail.length-160);
+    if(!trail.length){if(tc._dirty){tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,tc.width,tc.height);tc._dirty=false}requestAnimationFrame(tr);return}tc._dirty=true;
+    tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,tc.width,tc.height);
+    for(let i=trail.length-1;i>=0;i--){const p=trail[i];p.life+=dt;if(p.life>p.max){trail.splice(i,1);continue}
+      p.ph+=dt;p.x+=(p.vx+Math.cos(p.ph*2)*10)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      const k=p.life/p.max,a=(k<.15?k/.15:1-(k-.15)/.85)*.92,sc=p.s*(k<.15?.5+k/.3:1);
+      if(!p.im.width&&!p.im.naturalWidth)continue;
+      tg.setTransform(dpr,0,0,dpr,p.x*dpr,p.y*dpr);tg.rotate(p.rot);if(p.leaf)tg.scale(1,Math.cos(p.ph*1.8)*.8+.2*Math.sign(Math.cos(p.ph*1.8)||1));
+      tg.globalAlpha=Math.max(0,a);tg.drawImage(p.im,-sc/2,-sc/2,sc,sc*(p.leaf?1.05:1))}
+    tg.globalAlpha=1;requestAnimationFrame(tr)})(performance.now());
+}
+addEventListener('pointerdown',e=>{const n=6+i8(3);for(let i=0;i<n;i++){const f=document.createElement('i');f.className='bloom';const a=i/n*TAU+R(-.3,.3),d=R(26,58);
+  f.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--dx:${(Math.cos(a)*d).toFixed(1)}px;--dy:${(Math.sin(a)*d).toFixed(1)}px;--r0:${R(-90,90)|0}deg;--r1:${R(-40,40)|0}deg;--s:${R(.6,1.1).toFixed(2)};animation-delay:${(i*40)}ms`;
+  document.body.appendChild(f);setTimeout(()=>f.remove(),1700+i*40)}});
+}
+</script>
+</body>
+</html>
